@@ -265,20 +265,20 @@ The following business rules are planned for implementation:
 
 ## 12. Development Roadmap
 
-| Phase | Description                       | Status    |
-| ----- | --------------------------------- | --------- |
-| 1     | Project Initialization            | Completed |
-| 2     | API Survey & Data Layer           | Pending   |
-| 3     | Layout & UI Components            | Pending   |
-| 4     | Product Listing                   | Pending   |
-| 5     | Search, Filter, Sort & Pagination | Pending   |
-| 6     | Product Detail                    | Pending   |
-| 7     | Cart & Global State               | Pending   |
-| 8     | Pricing & Business Rules          | Pending   |
-| 9     | Checkout & Order Confirmation     | Pending   |
-| 10    | UI/UX, Responsive & Accessibility | Pending   |
-| 11    | Final Audit, Testing & Deployment | Pending   |
-| 12    | Advanced Features                 | Optional  |
+| Phase | Description                       | Status                                          |
+| ----- | --------------------------------- | ----------------------------------------------- |
+| 1     | Project Initialization            | Completed                                       |
+| 2     | API Survey & Data Layer           | Technical acceptance complete; sign-off pending |
+| 3     | Layout & UI Components            | Pending                                         |
+| 4     | Product Listing                   | Pending                                         |
+| 5     | Search, Filter, Sort & Pagination | Pending                                         |
+| 6     | Product Detail                    | Pending                                         |
+| 7     | Cart & Global State               | Pending                                         |
+| 8     | Pricing & Business Rules          | Pending                                         |
+| 9     | Checkout & Order Confirmation     | Pending                                         |
+| 10    | UI/UX, Responsive & Accessibility | Pending                                         |
+| 11    | Final Audit, Testing & Deployment | Pending                                         |
+| 12    | Advanced Features                 | Optional                                        |
 
 ## 13. Code Quality
 
@@ -302,7 +302,9 @@ The application foundation has been successfully implemented
 and verified, including project configuration, routing,
 shared layouts, application providers, and automated testing.
 
-Next phase: Phase 2 — API Survey & Data Layer.
+Phase 2 — API Integration & Data Layer: Technical acceptance is complete, including live Zod schema verification, automated tests, and both user-confirmed Knowledge Checks. Official completion is ready for user sign-off.
+
+Next phase: Phase 3 — Layout & UI Components, after Phase 2 sign-off.
 
 ## 15. Disclaimer
 
