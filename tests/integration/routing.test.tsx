@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 import App from '@/App'
@@ -61,6 +62,21 @@ describe('Application routing', () => {
     expect(
       screen.getByRole('heading', {
         name: '404',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to products' })).toHaveAttribute(
+      'href',
+      '/products',
+    )
+  })
+
+  it('returns from the not found page to the product route', async () => {
+    const user = userEvent.setup()
+    renderAtRoute('/invalid-route')
+    await user.click(screen.getByRole('link', { name: 'Back to products' }))
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Products',
       }),
     ).toBeInTheDocument()
   })
