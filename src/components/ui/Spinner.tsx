@@ -15,7 +15,7 @@ export default function Spinner({
 }: SpinnerProps) {
   return (
     <span
-      className={`inline-block animate-spin rounded-full border-teal-700 border-r-transparent ${sizes[size]} ${className}`}
+      className={`inline-block animate-spin rounded-full border-blue-700 border-r-transparent ${sizes[size]} ${className}`}
       role={decorative ? undefined : 'status'}
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative || undefined}

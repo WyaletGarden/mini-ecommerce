@@ -15,10 +15,10 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <section
-      className={`rounded-xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center ${className}`}
+      className={`rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center ${className}`}
     >
-      <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
-      {description && <p className="mx-auto mt-2 max-w-md text-stone-600">{description}</p>}
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {description && <p className="mx-auto mt-2 max-w-md text-slate-600">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </section>
   )

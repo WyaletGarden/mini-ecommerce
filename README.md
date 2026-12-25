@@ -53,11 +53,11 @@ Operation notifications and normalized API errors belong in the phase that owns 
 
 ## UI Design References
 
-The UI design references are provided in `docs/design/`:
+The application uses the NovaStore Blue visual design direction.
 
-- `DESIGN.md`: Visual design system and component guidelines.
-- `screens/`: Reference screenshots for the main shopping flow.
-- `prototypes/`: Static HTML prototypes exported from Stitch.
+- `docs/design/DESIGN.md`: Design system and visual guidelines.
+- `docs/design/screens/`: Reference screenshots.
+- `docs/design/prototypes/`: Static HTML prototypes exported from Stitch.
 
-These references guide UI implementation but do not override
-the project requirements, business rules, or architecture.
+Design references do not override assignment requirements, business rules,
+or application architecture.

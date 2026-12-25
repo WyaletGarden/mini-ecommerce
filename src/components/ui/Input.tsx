@@ -22,7 +22,7 @@ export default function Input({
 
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-stone-800">
+      <label htmlFor={inputId} className="text-sm font-medium text-slate-800">
         {label}
         {props.required && <span aria-hidden="true"> *</span>}
       </label>
@@ -34,10 +34,10 @@ export default function Input({
           [helperText ? helperId : null, error ? errorId : null].filter(Boolean).join(' ') ||
           undefined
         }
-        className={`min-h-11 w-full rounded-lg border bg-white px-3 text-stone-900 placeholder:text-stone-400 disabled:bg-stone-100 ${error ? 'border-red-600' : 'border-stone-300'} ${className}`}
+        className={`min-h-12 w-full rounded-lg border bg-white px-3 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-100 ${error ? 'border-red-600' : 'border-slate-300'} ${className}`}
       />
       {helperText && (
-        <p id={helperId} className="text-sm text-stone-600">
+        <p id={helperId} className="text-sm text-slate-600">
           {helperText}
         </p>
       )}

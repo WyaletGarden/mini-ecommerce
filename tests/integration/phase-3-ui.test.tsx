@@ -282,7 +282,7 @@ describe('layout and navigation', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }))
-    await user.click(screen.getByRole('link', { name: 'Mini E-Commerce' }))
+    await user.click(screen.getByRole('link', { name: 'NovaStore' }))
     expect(screen.getByRole('heading', { name: 'Products route' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute(
       'aria-expanded',

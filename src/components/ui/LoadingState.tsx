@@ -9,7 +9,7 @@ export default function LoadingState({ message = 'Loading…', className = '' }:
   return (
     <div
       role="status"
-      className={`flex min-h-40 flex-col items-center justify-center gap-3 text-stone-600 ${className}`}
+      className={`flex min-h-40 flex-col items-center justify-center gap-3 text-slate-600 ${className}`}
     >
       <Spinner decorative />
       <span>{message}</span>

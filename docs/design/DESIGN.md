@@ -160,11 +160,12 @@ spacing:
 
 ## Brand & Style
 
-This design system defines an elevated, contemporary digital storefront tailored for curated lifestyle technology, personal gadgets, and modern workspace essentials. The brand personality balances architectural restraint with accessible warmth: precise, confident, frictionless, and forward-looking. 
+This design system defines an elevated, contemporary digital storefront tailored for curated lifestyle technology, personal gadgets, and modern workspace essentials. The brand personality balances architectural restraint with accessible warmth: precise, confident, frictionless, and forward-looking.
 
 Targeted at design-conscious urban consumers and digital professionals in Vietnam, the aesthetic avoids visual clutter, aggressive banners, or discount-heavy noise. The interface prioritizes spacious galleries, crisp contrast, refined product showcases, and clear micro-interactions. The emotional response is centered on trust, effortless discovery, and the delight of acquiring high-grade, thoughtful tools for modern living.
 
 ### Design Movement: Modern Technical Minimalism
+
 The design system combines **Clean Modern Minimalism** with subtle utilitarian accents. Visual hierarchy is established through precise typographic scale, disciplined grid alignment, hairline borders (`1px`), and gentle ambient diffusion rather than heavy physical skeuomorphism.
 
 ## Colors
@@ -226,11 +227,13 @@ The geometric framework follows a balanced `roundedness: 2` (base radius of `0.5
 All microcopy is implemented in authentic Vietnamese terminology.
 
 ### 1. Buttons
+
 - **Primary:** High-emphasis `#2563eb` fill, `#ffffff` text, font weight 600. Hover: `#1d4ed8`. Active: scale `0.98`. Copy example: `Thêm vào giỏ hàng`, `Thanh toán ngay`.
 - **Secondary / Ghost:** Transparent fill with `1px solid #e2e8f0`, text `#0f172a`. Hover: background `#f8fafc`, border `#cbd5e1`. Copy example: `Xem chi tiết`, `Tiếp tục mua sắm`.
 - **Floating Cart Button:** Persistent mobile bottom bar with fixed checkout CTA and dynamic item counters.
 
 ### 2. Product Cards
+
 - **Structure:** Clean 1:1 or 4:5 aspect ratio image container with a `#f8fafc` image backing, subtle `1px solid #f1f5f9` frame, and floating top badges.
 - **Badges:**
   - In stock: Soft green background (`#ecfdf5`), green text (`#059669`), text: `Còn hàng`.
@@ -239,23 +242,60 @@ All microcopy is implemented in authentic Vietnamese terminology.
 - **Footer Metadata:** Dual typography line containing brand tag (`label-sm`), item name (`title-md`), star rating with count (`★ 4.9 (128)`), and current price (`price-md`) alongside strikethrough original price.
 
 ### 3. Filters & Search Bar
+
 - **Search Bar:** Large surface input with trailing keyboard shortcut indicator (`⌘K` or `Enter`), leading search icon, instant clear button, and live autocomplete flyout. Placeholder: `Tìm kiếm sản phẩm, phụ kiện, thiết bị...`
 - **Filter Chips:** Pill-shaped toggles (`rounded-full`). Active state: solid `#0f172a` background with white text. Inactive state: white background with `#e2e8f0` border and `#475569` text.
 
 ### 4. Slide-Over Cart (Giỏ hàng)
+
 - **Drawer Structure:** Slide-over from the right on desktop (`420px` width), bottom sheet on mobile.
 - **Quantity Stepper:** Compact grouped control with minus (`-`), quantity display (`body-md`), and plus (`+`). Border `1px solid #e2e8f0`, hover feedback on triggers.
 - **Cart Summary:** Subtotal breakdown, shipping estimate (`Miễn phí vận chuyển`), and primary button: `Tiến hành đặt hàng`.
 
 ### 5. Checkout Multi-Step Inputs & Form Validation
+
 - **Input Fields:** Floating label or fixed clear label (`label-md`). Height `48px`. Default border `#e2e8f0`. Focus border `#2563eb` with `3px` focus ring `rgba(37, 99, 235, 0.15)`.
 - **Validation Messages:** Inline below field. Error: Crimson icon with text `Vui lòng nhập số điện thoại hợp lệ`. Success: Subtle emerald checkmark.
-- **Field Groups:** 
+- **Field Groups:**
   1. `Thông tin giao hàng` (Họ tên, Số điện thoại, Địa chỉ nhận hàng).
   2. `Phương thức vận chuyển` (Giao hàng tiêu chuẩn, Giao hỏa tốc 2H).
   3. `Phương thức thanh toán` (Chuyển khoản VietQR, Thẻ quốc tế, COD).
 
 ### 6. Order Confirmation Receipt (Xác nhận đơn hàng)
+
 - **Card Hierarchy:** Contained elevated receipt view. Top emerald circle check icon (`Đơn hàng đã được xác nhận!`).
 - **Data Matrix:** Mã đơn hàng (`#NS-89241`), thời gian đặt, phương thức thanh toán đã chọn, và chi tiết địa chỉ nhận hàng.
 - **Action Group:** Dual action split: `Xem chi tiết đơn hàng` (Secondary) và `Tiếp tục mua hàng` (Primary).
+
+## Mini E-Commerce implementation alignment
+
+This file preserves the original Stitch design direction. Its marketing copy,
+example data, and proposed workflows are visual reference material. The
+implementation follows this precedence: original assignment requirements,
+business rules, existing architecture, this design system, then the exported
+screens and prototypes.
+
+### Adopted and adapted
+
+- Adopt the blue, slate, white, and restrained green/amber/red palette,
+  spacious surfaces, rounded controls, subtle borders, and clear typography
+  hierarchy. Inter and Plus Jakarta Sans are preferred, with system sans-serif
+  fallbacks. No local font files were supplied and no external font request is
+  added, so current rendering uses the available system fallback.
+- The app uses DummyJSON product data and USD prices formatted to two decimal
+  places. Project pricing rules remain authoritative: $5 shipping below $100,
+  free shipping at or above $100, and `JUNIOR10` discounts 10% of subtotal up
+  to $20 without discounting shipping.
+- Keep `/cart` and `/checkout` as separate routes. Order placement is a future
+  simulated workflow; no real payment or backend integration is implied.
+- Success green remains a semantic status color. Warning, muted, and status
+  foregrounds use darker shades where needed for readable contrast.
+
+### Excluded until separately required
+
+Do not treat prototype prices, stock claims, discounts, ratings, reviews,
+brands, shipping promises, certifications, Vietnamese copy, payment options,
+or order identifiers as real application data. Search, filters, sorting,
+pagination, wishlist, variants, cart/pricing/checkout behavior, and order
+creation remain deferred to their assigned phases. Static HTML files in
+`prototypes/` are references only and are not Vite production entries.

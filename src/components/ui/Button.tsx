@@ -12,11 +12,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-teal-700 text-white hover:bg-teal-800 disabled:bg-teal-400',
-  secondary: 'bg-stone-200 text-stone-900 hover:bg-stone-300 disabled:bg-stone-100',
+  primary: 'bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300',
+  secondary: 'bg-slate-200 text-slate-900 hover:bg-slate-300 disabled:bg-slate-100',
   outline:
-    'border border-stone-300 bg-white text-stone-900 hover:bg-stone-50 disabled:text-stone-400',
-  ghost: 'bg-transparent text-stone-700 hover:bg-stone-100 disabled:text-stone-400',
+    'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 disabled:text-slate-400',
+  ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 disabled:text-slate-400',
   danger: 'bg-red-700 text-white hover:bg-red-800 disabled:bg-red-400',
 }
 
@@ -43,7 +43,7 @@ export default function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {isLoading && (
         <span
