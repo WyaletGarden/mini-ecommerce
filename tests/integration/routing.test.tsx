@@ -1,15 +1,51 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from '@/App'
+import { getProducts } from '@/services/product.service'
+import type { ProductsResponse } from '@/types/product.types'
+
+vi.mock('@/services/product.service', () => ({
+  getProducts: vi.fn(),
+}))
+
+const emptyProductResponse: ProductsResponse = {
+  products: [],
+  total: 0,
+  skip: 0,
+  limit: 12,
+}
+
+let queryClient: QueryClient
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.mocked(getProducts).mockResolvedValue(emptyProductResponse)
+  queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: Infinity,
+      },
+    },
+  })
+})
+
+afterEach(() => {
+  cleanup()
+  queryClient.clear()
+})
 
 function renderAtRoute(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 

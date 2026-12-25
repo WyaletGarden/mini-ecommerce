@@ -1,12 +1,12 @@
 # Mini E-Commerce
 
-Frontend-only e-commerce assignment built with React, TypeScript, and DummyJSON. The repository currently contains the Phase 1–3 foundations; the end-to-end shopping flow is not complete.
+Frontend-only e-commerce assignment built with React, TypeScript, and DummyJSON. Phase 1–4 foundations are present, including a live product listing; the end-to-end shopping flow is not complete.
 
 ## Assignment scope
 
 The assignment covers product discovery, product detail, cart, pricing, checkout, order confirmation, responsive/accessibility work, and final integration. No custom backend or real payment processing is planned.
 
-Implemented foundations: API and Data Layer, shared layout, reusable UI and feedback components, product presentation components, and route shells. Product listing is not yet connected to the API; cart and checkout flows are not implemented.
+Implemented foundations: API and Data Layer, shared layout, reusable UI and feedback components, and a product listing connected to the API. Product detail fetching and cart/checkout flows are not implemented.
 
 ## Technology
 
@@ -40,7 +40,7 @@ Set `VITE_API_BASE_URL=https://dummyjson.com` in `.env` when needed. Vite defaul
 1. **Phase 1 — Initialization:** completed (repository README records completion; no separate acceptance metrics were recoverable from the empty historical report).
 2. **Phase 2 — API & Data Layer:** accepted; details in the Phase 2 report.
 3. **Phase 3 — Layout & UI Components:** completed / accepted with documented exceptions.
-4. **Phase 4 — Product Listing & API Integration:** connect the typed listing hook and render loading, error, empty, and product states without fake data.
+4. **Phase 4 — Product Listing & API Integration:** officially accepted on 2026-12-25 with the documented P4-AC-08 and P4-DOD-09 stock traceability exceptions. See the [Phase 4 report](docs/phase-04-product-listing.md).
 5. **Phase 5 — Search, Filter, Sort & Pagination:** debounce search; synchronize state to URL parameters; support Back/Forward; handle API request races and cancellation.
 6. **Phase 6 — Product Detail:** connect the detail endpoint, handle invalid IDs, and define quantity behavior.
 7. **Phase 7 — Cart & Global State:** unique cart lines; integer quantities bounded by stock; persist to localStorage; recover corrupted storage and reconcile deleted/unavailable products on reload.
