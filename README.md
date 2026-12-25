@@ -50,3 +50,14 @@ Set `VITE_API_BASE_URL=https://dummyjson.com` in `.env` when needed. Vite defaul
 11. **Phase 11 — Final Integration & Acceptance:** integrated regression, final acceptance, and deployment readiness.
 
 Operation notifications and normalized API errors belong in the phase that owns each operation. Wishlist, demo authentication, and dark mode are optional and outside the required roadmap.
+
+## UI Design References
+
+The UI design references are provided in `docs/design/`:
+
+- `DESIGN.md`: Visual design system and component guidelines.
+- `screens/`: Reference screenshots for the main shopping flow.
+- `prototypes/`: Static HTML prototypes exported from Stitch.
+
+These references guide UI implementation but do not override
+the project requirements, business rules, or architecture.
