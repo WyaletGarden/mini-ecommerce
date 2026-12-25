@@ -3,8 +3,21 @@ import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { categoryKeys, productKeys } from '@/constants/query-keys'
+import type { ProductListingState } from '@/utils/product-listing-state'
 
 describe('Product Query Keys', () => {
+  it('isolates every normalized listing state', () => {
+    const base: ProductListingState = { q: '', category: '', sort: null, page: 1 }
+    expect(productKeys.listing(base)).not.toEqual(productKeys.listing({ ...base, q: 'phone' }))
+    expect(productKeys.listing(base)).not.toEqual(
+      productKeys.listing({ ...base, category: 'audio' }),
+    )
+    expect(productKeys.listing(base)).not.toEqual(
+      productKeys.listing({ ...base, sort: { sortBy: 'price', order: 'asc' } }),
+    )
+    expect(productKeys.listing(base)).not.toEqual(productKeys.listing({ ...base, page: 2 }))
+  })
+
   it('creates the product root key', () => {
     expect(productKeys.all).toEqual(['products'])
   })

@@ -1,6 +1,7 @@
 import { normalizeProductCollectionParams } from '@/utils/product-query-params'
 
 import type { ProductCollectionParams } from '@/utils/product-query-params'
+import type { ProductListingState } from '@/utils/product-listing-state'
 
 export const productKeys = {
   all: ['products'] as const,
@@ -23,6 +24,8 @@ export const productKeys = {
 
   byCategory: (slug: string, params: ProductCollectionParams = {}) =>
     [...productKeys.byCategories(), slug.trim(), normalizeProductCollectionParams(params)] as const,
+
+  listing: (state: ProductListingState) => [...productKeys.all, 'listing', state] as const,
 }
 
 export const categoryKeys = {

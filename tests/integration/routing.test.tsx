@@ -5,11 +5,16 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from '@/App'
-import { getProducts } from '@/services/product.service'
+import { getProductsForListing } from '@/services/product.service'
+import { getCategories } from '@/services/category.service'
 import type { ProductsResponse } from '@/types/product.types'
 
 vi.mock('@/services/product.service', () => ({
-  getProducts: vi.fn(),
+  getProductsForListing: vi.fn(),
+}))
+
+vi.mock('@/services/category.service', () => ({
+  getCategories: vi.fn(),
 }))
 
 const emptyProductResponse: ProductsResponse = {
@@ -23,7 +28,8 @@ let queryClient: QueryClient
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getProducts).mockResolvedValue(emptyProductResponse)
+  vi.mocked(getProductsForListing).mockResolvedValue(emptyProductResponse)
+  vi.mocked(getCategories).mockResolvedValue([])
   queryClient = new QueryClient({
     defaultOptions: {
       queries: {

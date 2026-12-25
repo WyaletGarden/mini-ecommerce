@@ -8,6 +8,7 @@ import {
   getProductById,
   getProducts,
   getProductsByCategory,
+  getProductsForListing,
   searchProducts,
 } from '@/services/product.service'
 
@@ -299,6 +300,185 @@ describe('getProductsByCategory', () => {
       },
       signal: undefined,
     })
+  })
+})
+
+describe('getProductsForListing', () => {
+  const makeCandidates = () => {
+    const phones = Array.from({ length: 25 }, (_, index) => ({
+      ...mockProduct,
+      id: index + 1,
+      title: `Phone ${index + 1}`,
+      category: 'smartphones',
+      price: index + 1,
+    }))
+    phones.splice(6, 0, { ...mockProduct, id: 101, title: 'Other', category: 'tablets', price: 0 })
+    phones.splice(19, 0, {
+      ...mockProduct,
+      id: 102,
+      title: 'Other',
+      category: 'tablets',
+      price: 99,
+    })
+    return phones
+  }
+
+  const mockCompleteCandidates = (products: Product[]) => {
+    mockGet.mockResolvedValueOnce({
+      data: { products, total: products.length, skip: 0, limit: 0 },
+    })
+  }
+
+  it('filters category candidates before pagination and recalculates total', async () => {
+    mockCompleteCandidates(makeCandidates())
+    const result = await getProductsForListing({
+      q: 'phone',
+      category: 'smartphones',
+      sort: null,
+      page: 1,
+    })
+
+    expect(mockGet).toHaveBeenCalledWith('/products/search', {
+      params: { limit: 0, skip: 0, q: 'phone' },
+      signal: undefined,
+    })
+    expect(result.total).toBe(25)
+    expect(result.skip).toBe(0)
+    expect(result.limit).toBe(12)
+    expect(result.products.map((product) => product.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ])
+  })
+
+  it.each([
+    ['asc', [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]],
+    ['desc', [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]],
+  ] as const)(
+    'sorts the complete filtered set by price %s before page 2',
+    async (order, expectedIds) => {
+      mockCompleteCandidates(makeCandidates())
+      const result = await getProductsForListing({
+        q: 'phone',
+        category: 'smartphones',
+        sort: { sortBy: 'price', order },
+        page: 2,
+      })
+
+      expect(result.total).toBe(25)
+      expect(result.skip).toBe(12)
+      expect(result.products.map((product) => product.id)).toEqual(expectedIds)
+    },
+  )
+
+  it('keeps adjacent pages complete and disjoint for both sort directions', async () => {
+    for (const order of ['asc', 'desc'] as const) {
+      const allIds = []
+      for (const page of [1, 2, 3]) {
+        mockCompleteCandidates(makeCandidates())
+        const response = await getProductsForListing({
+          q: 'phone',
+          category: 'smartphones',
+          sort: { sortBy: 'price', order },
+          page,
+        })
+        expect(response.total).toBe(25)
+        allIds.push(...response.products.map((product) => product.id))
+      }
+
+      const expectedIds =
+        order === 'asc'
+          ? Array.from({ length: 25 }, (_, index) => index + 1)
+          : Array.from({ length: 25 }, (_, index) => 25 - index)
+      expect(allIds).toEqual(expectedIds)
+      expect(new Set(allIds).size).toBe(25)
+    }
+  })
+
+  it('keeps equal-price ordering deterministic across page boundaries', async () => {
+    const candidates = Array.from({ length: 25 }, (_, index) => ({
+      ...mockProduct,
+      id: index + 1,
+      title: `Equal price phone ${index + 1}`,
+      category: 'smartphones',
+      price: 50,
+    }))
+
+    for (const order of ['asc', 'desc'] as const) {
+      const allIds: number[] = []
+      for (const page of [1, 2, 3]) {
+        mockCompleteCandidates(candidates)
+        const result = await getProductsForListing({
+          q: 'phone',
+          category: 'smartphones',
+          sort: { sortBy: 'price', order },
+          page,
+        })
+        allIds.push(...result.products.map((item) => item.id))
+        expect(result.total).toBe(25)
+        expect(result.skip).toBe((page - 1) * 12)
+      }
+
+      const expected = Array.from({ length: 25 }, (_, index) =>
+        order === 'asc' ? index + 1 : 25 - index,
+      )
+      expect(allIds).toEqual(expected)
+      expect(new Set(allIds).size).toBe(25)
+    }
+  })
+
+  it('returns a correct empty result after category filtering', async () => {
+    mockCompleteCandidates(makeCandidates())
+    const result = await getProductsForListing({
+      q: 'phone',
+      category: 'watches',
+      sort: { sortBy: 'price', order: 'desc' },
+      page: 1,
+    })
+
+    expect(result).toEqual({ products: [], total: 0, skip: 0, limit: 12 })
+  })
+
+  it('fails instead of presenting a partial candidate set as complete', async () => {
+    mockGet.mockResolvedValueOnce({
+      data: { products: [mockProduct], total: 2, skip: 0, limit: 0 },
+    })
+
+    await expect(
+      getProductsForListing({
+        q: 'phone',
+        category: 'smartphones',
+        sort: { sortBy: 'price', order: 'asc' },
+        page: 2,
+      }),
+    ).rejects.toMatchObject({
+      kind: 'validation',
+    })
+  })
+
+  it.each([
+    {
+      products: [mockProduct],
+      total: 1,
+      skip: 1,
+      limit: 0,
+    },
+    {
+      products: [mockProduct, mockProduct],
+      total: 2,
+      skip: 0,
+      limit: 0,
+    },
+  ])('rejects candidate metadata that cannot prove a complete unique set', async (candidates) => {
+    mockGet.mockResolvedValueOnce({ data: candidates })
+
+    await expect(
+      getProductsForListing({
+        q: 'phone',
+        category: 'smartphones',
+        sort: null,
+        page: 1,
+      }),
+    ).rejects.toMatchObject({ kind: 'validation' })
   })
 })
 

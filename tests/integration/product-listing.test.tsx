@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ProductListPage from '@/pages/ProductListPage'
@@ -9,16 +10,17 @@ import { ApiError } from '@/services/api/api-error'
 import { productKeys } from '@/constants/query-keys'
 import type { Product, ProductsResponse } from '@/types/product.types'
 import { DEFAULT_PRODUCT_LIMIT, DEFAULT_PRODUCT_SKIP } from '@/utils/product-query-params'
-import { getProducts } from '@/services/product.service'
+import { DEFAULT_PRODUCT_LISTING_STATE } from '@/utils/product-listing-state'
+import { getProductsForListing } from '@/services/product.service'
+import { getCategories } from '@/services/category.service'
 
 vi.mock('@/services/product.service', () => ({
-  getProducts: vi.fn(),
+  getProductsForListing: vi.fn(),
 }))
 
-const listingParams = {
-  limit: DEFAULT_PRODUCT_LIMIT,
-  skip: DEFAULT_PRODUCT_SKIP,
-}
+vi.mock('@/services/category.service', () => ({
+  getCategories: vi.fn(),
+}))
 
 const product: Product = {
   id: 12,
@@ -55,28 +57,82 @@ function createClient() {
   return queryClient
 }
 
-function renderPage(queryClient = createClient()) {
+function renderPage(
+  initialPath = '/products',
+  queryClient = createClient(),
+  initialEntries = [initialPath],
+  strict = false,
+) {
   return {
     queryClient,
     ...render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/products']}>
-          <Routes>
-            <Route path="/products" element={<ProductListPage />} />
-            <Route path="/products/:id" element={<h1>Product detail route</h1>} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>,
+      strict ? (
+        <StrictMode>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={initialEntries}>
+              <Routes>
+                <Route
+                  path="/products"
+                  element={
+                    <>
+                      <ProductListPage />
+                      <RouterProbe />
+                    </>
+                  }
+                />
+                <Route path="/products/:id" element={<h1>Product detail route</h1>} />
+              </Routes>
+            </MemoryRouter>
+          </QueryClientProvider>
+        </StrictMode>
+      ) : (
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={initialEntries}>
+            <Routes>
+              <Route
+                path="/products"
+                element={
+                  <>
+                    <ProductListPage />
+                    <RouterProbe />
+                  </>
+                }
+              />
+              <Route path="/products/:id" element={<h1>Product detail route</h1>} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      ),
     ),
   }
 }
 
+function RouterProbe() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  return (
+    <>
+      <div data-testid="current-url">{`${location.pathname}${location.search}`}</div>
+      <button type="button" onClick={() => navigate(-1)}>
+        History back
+      </button>
+      <button type="button" onClick={() => navigate(1)}>
+        History forward
+      </button>
+    </>
+  )
+}
+
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getProducts).mockResolvedValue(response)
+  vi.mocked(getProductsForListing).mockResolvedValue(response)
+  vi.mocked(getCategories).mockResolvedValue([
+    { slug: 'audio', name: 'Audio', url: 'https://dummyjson.com/products/category/audio' },
+  ])
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   clients.splice(0).forEach((queryClient) => queryClient.clear())
 })
 
@@ -86,7 +142,10 @@ describe('ProductListPage', () => {
     renderPage()
 
     expect(await screen.findByText(product.title)).toBeInTheDocument()
-    expect(getProducts).toHaveBeenCalledWith(listingParams, expect.any(AbortSignal))
+    expect(getProductsForListing).toHaveBeenCalledWith(
+      DEFAULT_PRODUCT_LISTING_STATE,
+      expect.any(AbortSignal),
+    )
     expect(screen.getByRole('img', { name: product.title })).toHaveAttribute(
       'src',
       product.thumbnail,
@@ -99,9 +158,109 @@ describe('ProductListPage', () => {
     expect(await screen.findByRole('heading', { name: 'Product detail route' })).toBeInTheDocument()
   })
 
+  it('restores search, category, sort, and page directly from the URL', async () => {
+    const deepLink = '/products?q=phone&category=audio&sortBy=price&order=desc&page=2'
+    vi.mocked(getProductsForListing).mockResolvedValue({ ...response, total: 25, skip: 12 })
+    renderPage(deepLink)
+
+    expect(await screen.findByText(product.title)).toBeInTheDocument()
+    expect(getProductsForListing).toHaveBeenCalledWith(
+      {
+        q: 'phone',
+        category: 'audio',
+        sort: { sortBy: 'price', order: 'desc' },
+        page: 2,
+      },
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByRole('searchbox', { name: 'Search products' })).toHaveValue('phone')
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue('audio')
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('desc')
+  })
+
+  it('resets the page when a category changes and exposes the matching category state', async () => {
+    const user = userEvent.setup()
+    renderPage('/products?page=3')
+
+    await screen.findByRole('option', { name: 'Audio' })
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'audio')
+
+    await waitFor(() =>
+      expect(getProductsForListing).toHaveBeenLastCalledWith(
+        { q: '', category: 'audio', sort: null, page: 1 },
+        expect.any(AbortSignal),
+      ),
+    )
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue('audio')
+  })
+
+  it('represents an applied category while category options are loading', async () => {
+    vi.mocked(getCategories).mockReturnValueOnce(new Promise(() => {}))
+    renderPage('/products?category=audio')
+
+    const category = screen.getByRole('combobox', { name: 'Category' })
+    expect(category).toBeDisabled()
+    expect(screen.getByRole('option', { name: 'Loading category: audio' })).toHaveValue('audio')
+    expect(await screen.findByText(product.title)).toBeInTheDocument()
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?category=audio')
+  })
+
+  it('preserves and displays an applied category during category error, then replaces it on retry', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getCategories)
+      .mockRejectedValueOnce(new ApiError('Category service unavailable.', { kind: 'network' }))
+      .mockResolvedValueOnce([
+        {
+          slug: 'audio',
+          name: 'Audio products',
+          url: 'https://dummyjson.com/products/category/audio',
+        },
+      ])
+    renderPage('/products?category=audio')
+
+    expect(await screen.findByRole('option', { name: 'Category unavailable: audio' })).toHaveValue(
+      'audio',
+    )
+    expect(screen.getByRole('combobox', { name: 'Category' })).toBeDisabled()
+    expect(await screen.findByText(product.title)).toBeInTheDocument()
+    expect(getProductsForListing).toHaveBeenCalledWith(
+      { q: '', category: 'audio', sort: null, page: 1 },
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?category=audio')
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+
+    expect(await screen.findByRole('option', { name: 'Audio products' })).toHaveValue('audio')
+    expect(
+      screen.getAllByRole('option').filter((option) => option.getAttribute('value') === 'audio'),
+    ).toHaveLength(1)
+    expect(screen.getByRole('combobox', { name: 'Category' })).toBeEnabled()
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?category=audio')
+  })
+
+  it('removes an unknown category only after successful category data establishes it is invalid', async () => {
+    vi.mocked(getCategories).mockResolvedValueOnce([
+      { slug: 'audio', name: 'Audio', url: 'https://dummyjson.com/products/category/audio' },
+    ])
+    renderPage('/products?category=not-a-real-category')
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-url')).toHaveTextContent('/products')
+      expect(getProductsForListing).toHaveBeenLastCalledWith(
+        DEFAULT_PRODUCT_LISTING_STATE,
+        expect.any(AbortSignal),
+      )
+    })
+    expect(getProductsForListing).toHaveBeenCalledWith(
+      { q: '', category: 'not-a-real-category', sort: null, page: 1 },
+      expect.any(AbortSignal),
+    )
+  })
+
   it('shows product card skeletons during the initial request', async () => {
     let resolveRequest!: (value: ProductsResponse) => void
-    vi.mocked(getProducts).mockReturnValue(
+    vi.mocked(getProductsForListing).mockReturnValue(
       new Promise((resolve) => {
         resolveRequest = resolve
       }),
@@ -119,7 +278,7 @@ describe('ProductListPage', () => {
   })
 
   it('shows the empty state for a valid empty collection', async () => {
-    vi.mocked(getProducts).mockResolvedValueOnce({
+    vi.mocked(getProductsForListing).mockResolvedValueOnce({
       products: [],
       total: 0,
       skip: 0,
@@ -135,7 +294,7 @@ describe('ProductListPage', () => {
   it('renders valid edge-case product values without inventing display data', async () => {
     const longTitle =
       'A very long product title remains readable and wraps inside the product card layout'
-    vi.mocked(getProducts).mockResolvedValueOnce({
+    vi.mocked(getProductsForListing).mockResolvedValueOnce({
       products: [
         {
           ...product,
@@ -166,7 +325,7 @@ describe('ProductListPage', () => {
   it('shows a normalized initial error and disables Retry while it is pending', async () => {
     const user = userEvent.setup()
     let resolveRetry!: (value: ProductsResponse) => void
-    vi.mocked(getProducts)
+    vi.mocked(getProductsForListing)
       .mockRejectedValueOnce(
         new ApiError('Unable to connect to the server. Please check your connection.', {
           kind: 'network',
@@ -193,7 +352,7 @@ describe('ProductListPage', () => {
       'true',
     )
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
-    expect(getProducts).toHaveBeenCalledTimes(2)
+    expect(getProductsForListing).toHaveBeenCalledTimes(2)
 
     resolveRetry(response)
     expect(await screen.findByText(product.title)).toBeInTheDocument()
@@ -202,7 +361,7 @@ describe('ProductListPage', () => {
   it('keeps failed retries recoverable', async () => {
     const user = userEvent.setup()
     const networkError = new ApiError('Connection unavailable.', { kind: 'network' })
-    vi.mocked(getProducts)
+    vi.mocked(getProductsForListing)
       .mockRejectedValueOnce(networkError)
       .mockRejectedValueOnce(networkError)
       .mockResolvedValueOnce(response)
@@ -214,30 +373,32 @@ describe('ProductListPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeEnabled()
-    expect(getProducts).toHaveBeenCalledTimes(2)
+    expect(getProductsForListing).toHaveBeenCalledTimes(2)
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText(product.title)).toBeInTheDocument()
-    expect(getProducts).toHaveBeenCalledTimes(3)
+    expect(getProductsForListing).toHaveBeenCalledTimes(3)
   })
 
   it('preserves cached products while a background refetch is pending', async () => {
     let resolveRefresh!: (value: ProductsResponse) => void
-    vi.mocked(getProducts).mockReturnValueOnce(
+    vi.mocked(getProductsForListing).mockReturnValueOnce(
       new Promise((resolve) => {
         resolveRefresh = resolve
       }),
     )
     const queryClient = createClient()
-    queryClient.setQueryData(productKeys.list(listingParams), response)
-    renderPage(queryClient)
+    queryClient.setQueryData(productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE), response)
+    renderPage('/products', queryClient)
 
     expect(screen.getByText(product.title)).toBeInTheDocument()
     act(() => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.list(listingParams) })
+      void queryClient.invalidateQueries({
+        queryKey: productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE),
+      })
     })
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Refreshing products…')
+    expect(await screen.findByRole('status')).toHaveTextContent('Updating products…')
     expect(screen.getByText(product.title)).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Loading products' })).not.toBeInTheDocument()
 
@@ -249,7 +410,7 @@ describe('ProductListPage', () => {
     const user = userEvent.setup()
     const networkError = new ApiError('The refresh failed.', { kind: 'network' })
     let resolveRefresh!: (value: ProductsResponse) => void
-    vi.mocked(getProducts)
+    vi.mocked(getProductsForListing)
       .mockRejectedValueOnce(networkError)
       .mockReturnValueOnce(
         new Promise((resolve) => {
@@ -257,11 +418,13 @@ describe('ProductListPage', () => {
         }),
       )
     const queryClient = createClient()
-    queryClient.setQueryData(productKeys.list(listingParams), response)
-    renderPage(queryClient)
+    queryClient.setQueryData(productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE), response)
+    renderPage('/products', queryClient)
 
     act(() => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.list(listingParams) })
+      void queryClient.invalidateQueries({
+        queryKey: productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE),
+      })
     })
 
     expect(
@@ -277,7 +440,7 @@ describe('ProductListPage', () => {
     resolveRefresh(response)
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     expect(screen.getByText(product.title)).toBeInTheDocument()
-    expect(getProducts).toHaveBeenCalledTimes(2)
+    expect(getProductsForListing).toHaveBeenCalledTimes(2)
   })
 
   it('keeps the empty state visible after a failed refetch of an empty cached collection', async () => {
@@ -288,16 +451,18 @@ describe('ProductListPage', () => {
       skip: DEFAULT_PRODUCT_SKIP,
       limit: DEFAULT_PRODUCT_LIMIT,
     }
-    vi.mocked(getProducts)
+    vi.mocked(getProductsForListing)
       .mockRejectedValueOnce(new ApiError('The refresh failed.', { kind: 'network' }))
       .mockResolvedValueOnce(emptyResponse)
     const queryClient = createClient()
-    queryClient.setQueryData(productKeys.list(listingParams), emptyResponse)
-    renderPage(queryClient)
+    queryClient.setQueryData(productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE), emptyResponse)
+    renderPage('/products', queryClient)
 
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument()
     act(() => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.list(listingParams) })
+      void queryClient.invalidateQueries({
+        queryKey: productKeys.listing(DEFAULT_PRODUCT_LISTING_STATE),
+      })
     })
 
     expect(
@@ -308,6 +473,243 @@ describe('ProductListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     expect(screen.getByRole('heading', { name: 'No products found' })).toBeInTheDocument()
-    expect(getProducts).toHaveBeenCalledTimes(2)
+    expect(getProductsForListing).toHaveBeenCalledTimes(2)
+  })
+
+  it('debounces rapid search input, trims whitespace, and replaces the current history entry', async () => {
+    vi.useFakeTimers()
+    vi.mocked(getProductsForListing).mockResolvedValue({ ...response, total: 25 })
+    renderPage('/products?category=audio&page=2', createClient(), [
+      '/products?category=audio',
+      '/products?category=audio&page=2',
+    ])
+
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+    fireEvent.change(input, { target: { value: '  phone  ' } })
+    expect(getProductsForListing).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      vi.advanceTimersByTime(399)
+    })
+    expect(getProductsForListing).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      vi.advanceTimersByTime(1)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=phone&category=audio')
+    expect(getProductsForListing).toHaveBeenLastCalledWith(
+      { q: 'phone', category: 'audio', sort: null, page: 1 },
+      expect.any(AbortSignal),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'History back' }))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?category=audio')
+  })
+
+  it('submitting, clearing, resetting, and explicit filters cancel a pending draft timer', async () => {
+    vi.useFakeTimers()
+    renderPage('/products?q=old&category=audio&page=2')
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+
+    fireEvent.change(input, { target: { value: 'new' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?category=audio')
+    expect(getProductsForListing).not.toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'new' }),
+      expect.any(AbortSignal),
+    )
+
+    fireEvent.change(input, { target: { value: 'again' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products')
+    expect(getProductsForListing).not.toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'again' }),
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('submits a pending draft immediately and records the submission as a history entry', async () => {
+    renderPage('/products?q=old', createClient(), ['/products', '/products?q=old'])
+    await screen.findByText(product.title)
+    vi.useFakeTimers()
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+    fireEvent.change(input, { target: { value: 'new' } })
+    fireEvent.submit(screen.getByRole('search'))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=new')
+
+    fireEvent.click(screen.getByRole('button', { name: 'History back' }))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old')
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old')
+  })
+
+  it('commits pending search when category or sort changes', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+    await screen.findByRole('option', { name: 'Audio' })
+
+    fireEvent.change(input, { target: { value: 'phone' } })
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'audio')
+    await waitFor(() =>
+      expect(screen.getByTestId('current-url')).toHaveTextContent(
+        '/products?q=phone&category=audio',
+      ),
+    )
+
+    fireEvent.change(input, { target: { value: 'headphone' } })
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'desc')
+    await waitFor(() =>
+      expect(screen.getByTestId('current-url')).toHaveTextContent(
+        '/products?q=headphone&category=audio&sortBy=price&order=desc',
+      ),
+    )
+  })
+
+  it('pagination cancels a pending draft and retains the applied search', async () => {
+    vi.mocked(getProductsForListing).mockResolvedValue({ ...response, total: 25 })
+    renderPage('/products?q=old')
+    expect(await screen.findByText('25 products found')).toBeInTheDocument()
+    vi.useFakeTimers()
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+    fireEvent.change(input, { target: { value: 'new' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old&page=2')
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old&page=2')
+  })
+
+  it('lets Back and Forward restore URL search state and cancels each pending draft', async () => {
+    vi.useFakeTimers()
+    renderPage('/products?q=one', createClient(), ['/products', '/products?q=one'])
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+
+    fireEvent.change(input, { target: { value: 'two' } })
+    fireEvent.click(screen.getByRole('button', { name: 'History back' }))
+    expect(input).toHaveValue('')
+    fireEvent.change(input, { target: { value: 'three' } })
+    fireEvent.click(screen.getByRole('button', { name: 'History forward' }))
+    expect(input).toHaveValue('one')
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=one')
+    expect(getProductsForListing).not.toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'three' }),
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('cleans up a pending debounce timer when the listing unmounts', async () => {
+    vi.useFakeTimers()
+    const view = renderPage()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search products' }), {
+      target: { value: 'phone' },
+    })
+    view.unmount()
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(getProductsForListing).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps debounce behavior stable under React Strict Mode', async () => {
+    vi.useFakeTimers()
+    renderPage('/products', createClient(), ['/products'], true)
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search products' }), {
+      target: { value: 'phone' },
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=phone')
+  })
+
+  it('renders pagination boundaries, partial final pages, and correct current totals', async () => {
+    vi.mocked(getProductsForListing).mockImplementation(async (state) => ({
+      products: state.page === 2 ? [{ ...product, id: 13 }] : [product],
+      total: state.q === 'none' ? 0 : 25,
+      skip: (state.page - 1) * 12,
+      limit: 12,
+    }))
+    const user = userEvent.setup()
+    renderPage()
+
+    expect(await screen.findByText('25 products found')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('Page 3 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(getProductsForListing).toHaveBeenLastCalledWith(
+      { q: '', category: '', sort: null, page: 3 },
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('corrects an out-of-range page with replace semantics', async () => {
+    vi.mocked(getProductsForListing).mockResolvedValue({
+      products: [product],
+      total: 25,
+      skip: 96,
+      limit: 12,
+    })
+    const user = userEvent.setup()
+    renderPage('/products?page=9', createClient(), ['/products', '/products?page=9'])
+
+    await waitFor(() =>
+      expect(screen.getByTestId('current-url')).toHaveTextContent('/products?page=3'),
+    )
+    await user.click(screen.getByRole('button', { name: 'History back' }))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products')
+  })
+
+  it('aborts an obsolete listing request and does not show cancellation as an error', async () => {
+    let obsoleteSignal!: AbortSignal
+    let resolveObsolete!: (value: ProductsResponse) => void
+    vi.mocked(getProductsForListing)
+      .mockImplementationOnce((_state, signal) => {
+        obsoleteSignal = signal!
+        return new Promise((resolve) => {
+          resolveObsolete = resolve
+        })
+      })
+      .mockResolvedValueOnce({ ...response, products: [{ ...product, id: 13 }] })
+    const user = userEvent.setup()
+    renderPage('/products?q=old')
+    await waitFor(() => expect(obsoleteSignal).toBeInstanceOf(AbortSignal))
+
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+    await user.clear(input)
+    await user.type(input, 'new')
+    await waitFor(() =>
+      expect(getProductsForListing).toHaveBeenLastCalledWith(
+        { q: 'new', category: '', sort: null, page: 1 },
+        expect.any(AbortSignal),
+      ),
+    )
+    expect(obsoleteSignal.aborted).toBe(true)
+    expect(await screen.findByText(product.title)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    resolveObsolete(response)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=new')
   })
 })

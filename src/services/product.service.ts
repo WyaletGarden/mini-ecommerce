@@ -6,6 +6,9 @@ import { validateResponse } from '@/services/api/response-validation'
 
 import type { Product, ProductsResponse } from '@/types/product.types'
 
+import type { ProductListingState } from '@/utils/product-listing-state'
+import { listingOffset, PRODUCT_PAGE_SIZE } from '@/utils/product-listing-state'
+
 import { normalizeProductCollectionParams } from '@/utils/product-query-params'
 
 import type { ProductCollectionParams } from '@/utils/product-query-params'
@@ -104,4 +107,54 @@ export async function getProductsByCategory(
   )
 
   return validateResponse(productsResponseSchema, data, 'category products')
+}
+
+/**
+ * Fetches the listing response. DummyJSON exposes search and category as
+ * separate endpoints, so the combined case retrieves the complete search
+ * candidate set, applies category and price ordering, then paginates once.
+ */
+export async function getProductsForListing(
+  state: ProductListingState,
+  signal?: AbortSignal,
+): Promise<ProductsResponse> {
+  const sort = state.sort ?? undefined
+  const pageParams = {
+    limit: PRODUCT_PAGE_SIZE,
+    skip: listingOffset(state.page),
+    ...(sort ?? {}),
+  }
+
+  if (state.q && state.category) {
+    const candidates = await searchProducts(state.q, { limit: 0, skip: 0 }, signal)
+    const candidateIds = candidates.products.map((product) => product.id)
+    if (
+      candidates.skip !== 0 ||
+      candidates.products.length !== candidates.total ||
+      new Set(candidateIds).size !== candidateIds.length
+    ) {
+      throw new ApiError('The complete search result could not be loaded.', {
+        kind: 'validation',
+      })
+    }
+
+    const matching = candidates.products.filter((product) => product.category === state.category)
+    if (sort) {
+      matching.sort((first, second) => {
+        const comparison = first.price - second.price || first.id - second.id
+        return sort.order === 'asc' ? comparison : -comparison
+      })
+    }
+    const skip = listingOffset(state.page)
+    return {
+      products: matching.slice(skip, skip + PRODUCT_PAGE_SIZE),
+      total: matching.length,
+      skip,
+      limit: PRODUCT_PAGE_SIZE,
+    }
+  }
+
+  if (state.q) return searchProducts(state.q, pageParams, signal)
+  if (state.category) return getProductsByCategory(state.category, pageParams, signal)
+  return getProducts(pageParams, signal)
 }
