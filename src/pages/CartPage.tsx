@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Minus, Plus, Trash2 } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import { useCart } from '@/hooks/useCart'
 import { lineCents, type CartItem } from '@/utils/cart'
 import { formatPrice } from '@/utils/format-price'
+import { isOrderable } from '@/utils/order'
 
 function CartLine({ item }: { item: CartItem }) {
   const { dispatch } = useCart()
@@ -88,7 +89,9 @@ function CartLine({ item }: { item: CartItem }) {
 }
 
 export default function CartPage() {
-  const { items, totalQuantity, subtotal } = useCart()
+  const { items, totalQuantity, subtotal, persistence } = useCart()
+  const navigate = useNavigate()
+  const ready = persistence !== 'recovered' && isOrderable(items)
   const back = (
     <Link
       className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-blue-800 hover:bg-blue-50"
@@ -144,10 +147,21 @@ export default function CartPage() {
                 Totals include unavailable products. You can remove them or check back later.
               </p>
             )}
-            <Button disabled size="lg" className="w-full">
+            <Button
+              disabled={!ready}
+              onClick={() => navigate('/checkout')}
+              size="lg"
+              className="w-full"
+            >
               Checkout
             </Button>
-            <p className="text-center text-sm text-slate-600">Checkout is not yet available.</p>
+            {!ready && (
+              <p className="text-center text-sm text-slate-600">
+                {persistence === 'recovered'
+                  ? 'Replace the saved cart before checkout.'
+                  : 'Resolve unavailable or invalid items before checkout.'}
+              </p>
+            )}
           </aside>
         </div>
       )}

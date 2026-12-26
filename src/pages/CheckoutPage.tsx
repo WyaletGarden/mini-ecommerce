@@ -1,15 +1,46 @@
+import { lazy, Suspense } from 'react'
+import { Link } from 'react-router-dom'
+import EmptyState from '@/components/ui/EmptyState'
+import LoadingState from '@/components/ui/LoadingState'
+import { useCart } from '@/hooks/useCart'
+
+const CheckoutSteps = lazy(() => import('@/components/checkout/CheckoutSteps'))
+
 export default function CheckoutPage() {
+  const { items, persistence } = useCart()
   return (
-    <section aria-labelledby="checkout-heading">
-      <h1 id="checkout-heading" className="font-display text-3xl font-bold text-slate-950">
+    <section aria-labelledby="checkout-heading" className="wrap-anywhere">
+      <h1
+        id="checkout-heading"
+        className="mb-6 font-display text-3xl font-bold tracking-tight text-slate-950"
+      >
         Checkout
       </h1>
-      <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-8">
-        <h2 className="font-semibold text-slate-900">Checkout is not available yet</h2>
-        <p className="mt-2 text-slate-600">
-          No order or payment will be submitted. Checkout behavior will be added in a later phase.
-        </p>
-      </div>
+      {persistence === 'recovered' ? (
+        <EmptyState
+          title="Saved cart needs attention"
+          description="Review your cart and replace the saved cart before checkout."
+          action={
+            <Link className="font-semibold text-blue-800 hover:underline" to="/cart">
+              Back to cart
+            </Link>
+          }
+        />
+      ) : items.length === 0 ? (
+        <EmptyState
+          title="Your cart is empty"
+          description="Add a product before checking out."
+          action={
+            <Link className="font-semibold text-blue-800 hover:underline" to="/products">
+              Continue Shopping
+            </Link>
+          }
+        />
+      ) : (
+        <Suspense fallback={<LoadingState message="Loading checkout…" />}>
+          <CheckoutSteps />
+        </Suspense>
+      )}
     </section>
   )
 }

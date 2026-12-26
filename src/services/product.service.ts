@@ -49,10 +49,18 @@ export async function getProducts(
   return validateResponse(productsResponseSchema, data, 'products')
 }
 
-export async function getProductById(id: number, signal?: AbortSignal): Promise<Product> {
+export async function getProductById(
+  id: number,
+  signal?: AbortSignal,
+  fresh = false,
+): Promise<Product> {
   validateProductId(id)
 
-  const { data } = await apiClient.get<unknown>(`/products/${id}`, { signal })
+  const { data } = await apiClient.get<unknown>(`/products/${id}`, {
+    signal,
+    // A checkout check must also bypass the browser's cached GET response.
+    ...(fresh && { params: { _: Date.now() } }),
+  })
 
   return validateResponse(productSchema, data, 'product')
 }

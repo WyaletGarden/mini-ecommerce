@@ -107,10 +107,15 @@ describe('Application routing', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the order confirmation page', () => {
+  it('renders safe confirmation recovery for an order URL without a snapshot', () => {
     renderAtRoute('/order-confirmation/TEST-001')
 
-    expect(screen.getByText('Order ID: TEST-001')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Order details unavailable' })).toBeVisible()
+    expect(screen.queryByText('Order ID: TEST-001')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Continue Shopping' })).toHaveAttribute(
+      'href',
+      '/products',
+    )
   })
 
   it('renders the not found page', () => {

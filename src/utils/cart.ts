@@ -33,16 +33,24 @@ const unitPrice = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
+export function unitCents(price: number) {
+  return Number(unitPrice.format(price).replace('.', ''))
+}
+
 export function lineCents(item: CartItem) {
-  return Number(unitPrice.format(item.price).replace('.', '')) * item.quantity
+  return unitCents(item.price) * item.quantity
+}
+
+export function cartAmounts(items: CartItem[]) {
+  return {
+    totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
+    subtotalCents: items.reduce((sum, item) => sum + lineCents(item), 0),
+  }
 }
 
 export function cartTotals(items: CartItem[]) {
-  return {
-    uniqueProducts: items.length,
-    totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
-    subtotal: items.reduce((sum, item) => sum + lineCents(item), 0) / 100,
-  }
+  const { totalQuantity, subtotalCents } = cartAmounts(items)
+  return { uniqueProducts: items.length, totalQuantity, subtotal: subtotalCents / 100 }
 }
 
 function reconcile(state: CartState, products: CartProduct[]): CartState {
