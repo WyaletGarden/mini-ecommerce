@@ -4,15 +4,15 @@
 
 Phase 5 extends the product listing with API-backed search, category filtering, price sorting, and pagination. All applied listing parameters are synchronized with the URL.
 
-| Item | Details |
-| --- | --- |
-| Route | `/products` |
-| Branch | `feat/phase-5-search-filter-sort-pagination` |
-| Baseline | `3b1a794` — Phase 4 |
-| Implementation | COMPLETE |
-| Official acceptance | ACCEPTED WITH EXCEPTIONS |
-| Git closure | PENDING |
-| Phase 6 | READY AFTER GIT CLOSURE |
+| Item                | Details                                      |
+| ------------------- | -------------------------------------------- |
+| Route               | `/products`                                  |
+| Branch              | `feat/phase-5-search-filter-sort-pagination` |
+| Baseline            | `3b1a794` — Phase 4                          |
+| Implementation      | COMPLETE                                     |
+| Official acceptance | ACCEPTED WITH EXCEPTIONS                     |
+| Git closure         | PENDING                                      |
+| Phase 6             | READY AFTER GIT CLOSURE                      |
 
 ### Objectives
 
@@ -57,13 +57,13 @@ The URL is the single source of truth for applied listing state. Local state is 
 
 ### 2.2. URL Contract
 
-| Parameter | Description | Default |
-| --- | --- | --- |
-| `q` | Search keyword | Empty |
-| `category` | Category slug | All categories |
-| `sortBy` | Sort field: `price` | None |
-| `order` | `asc` or `desc` | None |
-| `page` | Positive, 1-based page number | `1` |
+| Parameter  | Description                   | Default        |
+| ---------- | ----------------------------- | -------------- |
+| `q`        | Search keyword                | Empty          |
+| `category` | Category slug                 | All categories |
+| `sortBy`   | Sort field: `price`           | None           |
+| `order`    | `asc` or `desc`               | None           |
+| `page`     | Positive, 1-based page number | `1`            |
 
 Example:
 
@@ -155,22 +155,22 @@ Existing ProductCard, stock badge, and Product Detail navigation are preserved.
 
 ### 3.1. API Capability Matrix
 
-| ID | Capability | Result |
-| --- | --- | --- |
-| API-01 | Product listing and pagination | PASS |
-| API-02 | Product detail | PASS |
-| API-03 | Keyword search | PASS |
-| API-04 | Category listing | PASS |
-| API-05 | Category products | PASS |
-| API-06 | Price sorting | PASS |
-| API-07 | Complete product collection | PASS |
-| API-08 | Search with category parameter | UNSUPPORTED (optional) |
-| API-09 | Category + sort + pagination | PASS |
-| API-09-CROSS-PAGE | Category cross-page consistency | PASS |
-| API-10 | Search + sort + pagination | PASS |
-| API-10-CROSS-PAGE | Search cross-page consistency | PASS |
-| API-11 | Complete search candidates | PASS |
-| NEGATIVE-404 | Missing product handling | PASS |
+| ID                | Capability                      | Result                 |
+| ----------------- | ------------------------------- | ---------------------- |
+| API-01            | Product listing and pagination  | PASS                   |
+| API-02            | Product detail                  | PASS                   |
+| API-03            | Keyword search                  | PASS                   |
+| API-04            | Category listing                | PASS                   |
+| API-05            | Category products               | PASS                   |
+| API-06            | Price sorting                   | PASS                   |
+| API-07            | Complete product collection     | PASS                   |
+| API-08            | Search with category parameter  | UNSUPPORTED (optional) |
+| API-09            | Category + sort + pagination    | PASS                   |
+| API-09-CROSS-PAGE | Category cross-page consistency | PASS                   |
+| API-10            | Search + sort + pagination      | PASS                   |
+| API-10-CROSS-PAGE | Search cross-page consistency   | PASS                   |
+| API-11            | Complete search candidates      | PASS                   |
+| NEGATIVE-404      | Missing product handling        | PASS                   |
 
 API-08 is an optional provider capability probe, not a required application check. The hybrid strategy handles this provider limitation.
 
@@ -184,23 +184,23 @@ node --experimental-strip-types .\scripts\verify-live-api.mjs
 
 Verification timestamp: `2026-12-25T18:42:02.257Z`.
 
-| Metric | Result |
-| --- | --- |
-| Required checks | 13/13 PASS |
-| Required failures | 0 |
-| Malformed or assertion failures | 0 |
-| Exit code | 0 |
+| Metric                          | Result     |
+| ------------------------------- | ---------- |
+| Required checks                 | 13/13 PASS |
+| Required failures               | 0          |
+| Malformed or assertion failures | 0          |
+| Exit code                       | 0          |
 
 Cross-page results:
 
-| Check | Category | Search |
-| --- | ---: | ---: |
-| Total products | 16 | 23 |
-| Page 1 | 12 | 12 |
-| Page 2 | 4 | 11 |
-| Metadata | PASS | PASS |
-| Unique IDs | PASS | PASS |
-| Cross-page price ordering | PASS | PASS |
+| Check                     | Category | Search |
+| ------------------------- | -------: | -----: |
+| Total products            |       16 |     23 |
+| Page 1                    |       12 |     12 |
+| Page 2                    |        4 |     11 |
+| Metadata                  |     PASS |   PASS |
+| Unique IDs                |     PASS |   PASS |
+| Cross-page price ordering |     PASS |   PASS |
 
 The `phone` search returned 23 candidates, including 16 matching smartphones. These counts are point-in-time verification evidence, not hardcoded application values.
 
@@ -210,13 +210,13 @@ The verifier validates provider behavior, not direct live execution of the produ
 
 ## 4. Technical Review and Remediation
 
-| Finding | Resolution | Status |
-| --- | --- | --- |
-| P5A3-F-01 | Preserve selected category during loading/error and replace temporary options after successful loading | RESOLVED |
-| P5A3-F-02 | Fix pending debounce races and add history/navigation regression tests | RESOLVED |
-| P5A3-F-03 | Add pagination boundary, equal-price ordering, and cross-page consistency tests | RESOLVED |
-| P5A3-F-04 | Correct cross-page verifier assertions and verify live results | RESOLVED |
-| P5A3-F-05 | Candidate-only cache optimization | DEFERRED / NON-BLOCKING |
+| Finding   | Resolution                                                                                             | Status                  |
+| --------- | ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| P5A3-F-01 | Preserve selected category during loading/error and replace temporary options after successful loading | RESOLVED                |
+| P5A3-F-02 | Fix pending debounce races and add history/navigation regression tests                                 | RESOLVED                |
+| P5A3-F-03 | Add pagination boundary, equal-price ordering, and cross-page consistency tests                        | RESOLVED                |
+| P5A3-F-04 | Correct cross-page verifier assertions and verify live results                                         | RESOLVED                |
+| P5A3-F-05 | Candidate-only cache optimization                                                                      | DEFERRED / NON-BLOCKING |
 
 ### Key Technical Corrections
 
@@ -236,12 +236,12 @@ Exact-state query caching remains active. Candidate-only caching is deferred unt
 
 ### 5.1. Automated Tests
 
-| Metric | Baseline | Final |
-| --- | ---: | ---: |
-| Passed tests | 243 | 286 |
-| Test files | 14 | 16 |
-| Failed tests | 0 | 0 |
-| Skipped tests | 0 | 0 |
+| Metric        | Baseline | Final |
+| ------------- | -------: | ----: |
+| Passed tests  |      243 |   286 |
+| Test files    |       14 |    16 |
+| Failed tests  |        0 |     0 |
+| Skipped tests |        0 |     0 |
 
 **43 additional automated tests** were introduced during Phase 5.
 
@@ -262,16 +262,16 @@ Automated tests use deterministic mocks and do not replace live API or browser v
 
 ### 5.2. Quality Gates
 
-| Command | Result |
-| --- | --- |
-| `pnpm run typecheck` | PASS |
-| `pnpm run lint` | PASS |
-| `pnpm run format:check` | PASS |
-| `pnpm run test` | PASS |
-| `pnpm run build` | PASS |
-| `pnpm audit` | PASS |
-| `git diff --check` | PASS |
-| `git diff --cached --check` | PASS |
+| Command                     | Result |
+| --------------------------- | ------ |
+| `pnpm run typecheck`        | PASS   |
+| `pnpm run lint`             | PASS   |
+| `pnpm run format:check`     | PASS   |
+| `pnpm run test`             | PASS   |
+| `pnpm run build`            | PASS   |
+| `pnpm audit`                | PASS   |
+| `git diff --check`          | PASS   |
+| `git diff --cached --check` | PASS   |
 
 **Quality gates: 8/8 PASS.**
 
@@ -296,23 +296,23 @@ The smoke checklist does not establish comprehensive accessibility, screen-reade
 
 ### 6.1. Requirements Traceability
 
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P5-FR-01 | Keyword search | PASS |
-| P5-FR-02 | Category filtering | PASS |
-| P5-FR-03 | Price sorting | PASS |
-| P5-FR-04 | Pagination | PASS |
-| P5-FR-05 | Combined queries | PASS |
-| P5-FR-06 | URL-driven state | PASS |
-| P5-FR-07 | Direct URL and reload restoration | PASS |
-| P5-FR-08 | Back/Forward restoration | PASS |
-| P5-FR-09 | Debounce and race handling | PASS |
-| P5-FR-10 | Category loading/error/retry | PASS |
-| P5-FR-11 | Accurate totals and page correction | PASS |
-| P5-FR-12 | Responsive and accessible controls | PARTIAL |
-| P5-FR-13 | Preserve Phase 4 behavior | PASS |
-| P5-FR-14 | Live API verification | PASS |
-| P5-FR-15 | Browser verification | PARTIAL |
+| ID       | Requirement                         | Status  |
+| -------- | ----------------------------------- | ------- |
+| P5-FR-01 | Keyword search                      | PASS    |
+| P5-FR-02 | Category filtering                  | PASS    |
+| P5-FR-03 | Price sorting                       | PASS    |
+| P5-FR-04 | Pagination                          | PASS    |
+| P5-FR-05 | Combined queries                    | PASS    |
+| P5-FR-06 | URL-driven state                    | PASS    |
+| P5-FR-07 | Direct URL and reload restoration   | PASS    |
+| P5-FR-08 | Back/Forward restoration            | PASS    |
+| P5-FR-09 | Debounce and race handling          | PASS    |
+| P5-FR-10 | Category loading/error/retry        | PASS    |
+| P5-FR-11 | Accurate totals and page correction | PASS    |
+| P5-FR-12 | Responsive and accessible controls  | PARTIAL |
+| P5-FR-13 | Preserve Phase 4 behavior           | PASS    |
+| P5-FR-14 | Live API verification               | PASS    |
+| P5-FR-15 | Browser verification                | PARTIAL |
 
 **Total: 13 PASS, 2 PARTIAL / ACCEPTED EXCEPTION.**
 
@@ -320,47 +320,47 @@ These are internal Phase 5 tracking IDs. The original assignment document was un
 
 ### 6.2. Acceptance Criteria
 
-| ID | Criterion | Status |
-| --- | --- | --- |
-| P5-AC-01 | Verified repository baseline | PASS |
-| P5-AC-02 | Data Layer reuse | PASS |
-| P5-AC-03 | Search and debounce | PASS |
-| P5-AC-04 | Category filter and retry | PASS |
-| P5-AC-05 | Price sorting | PASS |
-| P5-AC-06 | Pagination and page correction | PASS |
-| P5-AC-07 | Combined queries and totals | PASS |
-| P5-AC-08 | Canonical URL restoration | PASS |
-| P5-AC-09 | History and debounce reconciliation | PASS |
-| P5-AC-10 | Cache isolation and cancellation | PASS |
-| P5-AC-11 | UI feedback states | PASS |
+| ID       | Criterion                                 | Status  |
+| -------- | ----------------------------------------- | ------- |
+| P5-AC-01 | Verified repository baseline              | PASS    |
+| P5-AC-02 | Data Layer reuse                          | PASS    |
+| P5-AC-03 | Search and debounce                       | PASS    |
+| P5-AC-04 | Category filter and retry                 | PASS    |
+| P5-AC-05 | Price sorting                             | PASS    |
+| P5-AC-06 | Pagination and page correction            | PASS    |
+| P5-AC-07 | Combined queries and totals               | PASS    |
+| P5-AC-08 | Canonical URL restoration                 | PASS    |
+| P5-AC-09 | History and debounce reconciliation       | PASS    |
+| P5-AC-10 | Cache isolation and cancellation          | PASS    |
+| P5-AC-11 | UI feedback states                        | PASS    |
 | P5-AC-12 | Responsive and accessibility verification | PARTIAL |
-| P5-AC-13 | Preserve Phase 4 behavior and navigation | PASS |
-| P5-AC-14 | Live API verification | PASS |
-| P5-AC-15 | Automated regression and quality gates | PASS |
-| P5-AC-16 | Browser verification | PARTIAL |
-| P5-AC-17 | Documentation and Git review | PASS |
+| P5-AC-13 | Preserve Phase 4 behavior and navigation  | PASS    |
+| P5-AC-14 | Live API verification                     | PASS    |
+| P5-AC-15 | Automated regression and quality gates    | PASS    |
+| P5-AC-16 | Browser verification                      | PARTIAL |
+| P5-AC-17 | Documentation and Git review              | PASS    |
 
 **Total: 15 PASS, 2 PARTIAL / ACCEPTED EXCEPTION.**
 
 ### 6.3. Definition of Done
 
-| Item | Status |
-| --- | --- |
-| Implementation completed | PASS |
-| Automated regression | PASS |
-| Typecheck and lint | PASS |
-| Format and production build | PASS |
-| Live API verification | PASS |
-| Browser/manual verification | PARTIAL / ACCEPTED EXCEPTION |
-| No known blocking production defect | PASS |
-| Official user acceptance | ACCEPTED WITH EXCEPTIONS |
+| Item                                | Status                       |
+| ----------------------------------- | ---------------------------- |
+| Implementation completed            | PASS                         |
+| Automated regression                | PASS                         |
+| Typecheck and lint                  | PASS                         |
+| Format and production build         | PASS                         |
+| Live API verification               | PASS                         |
+| Browser/manual verification         | PARTIAL / ACCEPTED EXCEPTION |
+| No known blocking production defect | PASS                         |
+| Official user acceptance            | ACCEPTED WITH EXCEPTIONS     |
 
 ### 6.4. Accepted Exceptions
 
-| Related IDs | Exception |
-| --- | --- |
+| Related IDs        | Exception                                         |
+| ------------------ | ------------------------------------------------- |
 | P5-FR-12, P5-AC-12 | Reduced responsive and accessibility verification |
-| P5-FR-15, P5-AC-16 | Reduced browser compatibility verification |
+| P5-FR-15, P5-AC-16 | Reduced browser compatibility verification        |
 
 These criteria retain their PARTIAL technical verification status.
 
@@ -421,18 +421,18 @@ docs/phase-05-search-filter-sort-pagination.md
 
 ### 8.1. Final Summary
 
-| Verification | Final Result |
-| --- | --- |
-| Implementation | COMPLETE |
-| Automated tests | 286/286 PASS |
-| Quality gates | 8/8 PASS |
-| Required live API checks | 13/13 PASS |
-| Browser smoke | 15/15 PASS |
-| Requirements traceability | 13 PASS, 2 accepted exceptions |
-| Acceptance criteria | 15 PASS, 2 accepted exceptions |
-| Remediation findings | 4 RESOLVED, 1 DEFERRED |
-| Known blocking production defects | 0 |
-| Official acceptance | ACCEPTED WITH EXCEPTIONS |
+| Verification                      | Final Result                   |
+| --------------------------------- | ------------------------------ |
+| Implementation                    | COMPLETE                       |
+| Automated tests                   | 286/286 PASS                   |
+| Quality gates                     | 8/8 PASS                       |
+| Required live API checks          | 13/13 PASS                     |
+| Browser smoke                     | 15/15 PASS                     |
+| Requirements traceability         | 13 PASS, 2 accepted exceptions |
+| Acceptance criteria               | 15 PASS, 2 accepted exceptions |
+| Remediation findings              | 4 RESOLVED, 1 DEFERRED         |
+| Known blocking production defects | 0                              |
+| Official acceptance               | ACCEPTED WITH EXCEPTIONS       |
 
 ### 8.2. Git Closure
 

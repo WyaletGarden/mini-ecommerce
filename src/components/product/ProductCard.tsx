@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import Badge from '@/components/ui/Badge'
 import type { Product } from '@/types/product.types'
@@ -10,12 +10,15 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const location = useLocation()
   const [imageFailed, setImageFailed] = useState(!product.thumbnail)
   const available = product.stock > 0
+  const detailState = { from: `${location.pathname}${location.search}` }
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       <Link
         to={`/products/${product.id}`}
+        state={detailState}
         aria-label={`View ${product.title}`}
         className="block overflow-hidden bg-slate-50"
       >
@@ -39,7 +42,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <h2 className="line-clamp-2 min-h-12 text-base font-semibold leading-6 text-slate-900">
-          <Link className="rounded-sm hover:text-blue-800" to={`/products/${product.id}`}>
+          <Link
+            className="rounded-sm hover:text-blue-800"
+            to={`/products/${product.id}`}
+            state={detailState}
+          >
             {product.title}
           </Link>
         </h2>

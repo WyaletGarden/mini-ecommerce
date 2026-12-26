@@ -5,11 +5,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from '@/App'
-import { getProductsForListing } from '@/services/product.service'
+import { getProductById, getProductsForListing } from '@/services/product.service'
 import { getCategories } from '@/services/category.service'
 import type { ProductsResponse } from '@/types/product.types'
 
 vi.mock('@/services/product.service', () => ({
+  getProductById: vi.fn(),
   getProductsForListing: vi.fn(),
 }))
 
@@ -29,6 +30,17 @@ let queryClient: QueryClient
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getProductsForListing).mockResolvedValue(emptyProductResponse)
+  vi.mocked(getProductById).mockResolvedValue({
+    id: 1,
+    title: 'Routing product',
+    description: 'A test product.',
+    category: 'test-category',
+    price: 10,
+    rating: 4,
+    stock: 2,
+    thumbnail: 'https://example.com/product.jpg',
+    images: [],
+  })
   vi.mocked(getCategories).mockResolvedValue([])
   queryClient = new QueryClient({
     defaultOptions: {
@@ -66,10 +78,10 @@ describe('Application routing', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the product detail page', () => {
+  it('renders the product detail page', async () => {
     renderAtRoute('/products/1')
 
-    expect(screen.getByText('Product ID: 1')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Routing product' })).toBeInTheDocument()
   })
 
   it('renders the shopping cart page', () => {
