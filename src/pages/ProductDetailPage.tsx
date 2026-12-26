@@ -1,3 +1,4 @@
+import { useCart } from '@/hooks/useCart'
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Minus, Plus, Star } from 'lucide-react'
@@ -107,20 +108,24 @@ function ProductDetails({
   product: ProductDetailsProduct
   returnTo: string
 }) {
+  const { items, dispatch } = useCart()
+  const current = items.find((item) => item.productId === product.id)
+  const stock = current?.stock ?? product.stock
+  const remaining = Math.max(0, stock - (current?.quantity ?? 0))
+  const inStock = stock > 0
   const [quantityState, setQuantityState] = useState(() => ({
-    stock: product.stock,
-    quantity: product.stock > 0 ? 1 : 0,
+    stock: remaining,
+    quantity: remaining > 0 ? 1 : 0,
   }))
 
-  if (quantityState.stock !== product.stock) {
+  if (quantityState.stock !== remaining) {
     setQuantityState({
-      stock: product.stock,
-      quantity: normalizeProductQuantity(quantityState.quantity, product.stock),
+      stock: remaining,
+      quantity: normalizeProductQuantity(quantityState.quantity, remaining),
     })
   }
 
-  const availableQuantity = normalizeProductQuantity(quantityState.quantity, product.stock)
-  const inStock = product.stock > 0
+  const availableQuantity = normalizeProductQuantity(quantityState.quantity, remaining)
 
   return (
     <>
@@ -153,10 +158,10 @@ function ProductDetails({
             <Badge variant={inStock ? 'success' : 'neutral'}>
               {inStock ? 'In stock' : 'Out of stock'}
             </Badge>
-            <span className="text-sm text-slate-700">{product.stock} available</span>
+            <span className="text-sm text-slate-700">{stock} available</span>
           </div>
           <p className="mt-6 font-display text-3xl font-bold text-blue-700">
-            {formatPrice(product.price)}
+            {formatPrice(current?.price ?? product.price)}
           </p>
           <p className="mt-5 whitespace-pre-line leading-7 text-slate-700">
             {product.description || 'No description is available for this product.'}
@@ -177,8 +182,8 @@ function ProductDetails({
                 disabled={!inStock || availableQuantity <= 1}
                 onClick={() =>
                   setQuantityState((current) => ({
-                    stock: product.stock,
-                    quantity: normalizeProductQuantity(current.quantity - 1, product.stock),
+                    stock: remaining,
+                    quantity: normalizeProductQuantity(current.quantity - 1, remaining),
                   }))
                 }
               >
@@ -196,23 +201,36 @@ function ProductDetails({
                 variant="outline"
                 size="sm"
                 aria-label="Increase quantity"
-                disabled={!inStock || availableQuantity >= product.stock}
+                disabled={!inStock || availableQuantity >= remaining}
                 onClick={() =>
                   setQuantityState((current) => ({
-                    stock: product.stock,
-                    quantity: normalizeProductQuantity(current.quantity + 1, product.stock),
+                    stock: remaining,
+                    quantity: normalizeProductQuantity(current.quantity + 1, remaining),
                   }))
                 }
               >
                 <Plus aria-hidden="true" className="size-4" />
               </Button>
             </div>
-            <Button size="lg" disabled className="mt-5 w-full">
+            <Button
+              size="lg"
+              disabled={availableQuantity < 1 || availableQuantity > remaining}
+              onClick={() =>
+                dispatch({
+                  type: 'add',
+                  product: current ? { ...current, id: product.id } : product,
+                  quantity: availableQuantity,
+                })
+              }
+              className="mt-5 w-full"
+            >
               Add to Cart
             </Button>
-            <p className="mt-2 text-sm text-slate-600">
-              Shopping Cart functionality is not yet available.
-            </p>
+            {current && (
+              <p className="mt-2 text-sm text-slate-600">
+                {current.quantity} in cart · {remaining} available to add
+              </p>
+            )}
           </div>
         </div>
       </div>

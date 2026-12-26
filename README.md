@@ -1,12 +1,12 @@
 # Mini E-Commerce
 
-Frontend-only e-commerce assignment built with React, TypeScript, and DummyJSON. Phase 1–4 foundations are present, including a live product listing; the end-to-end shopping flow is not complete.
+Frontend-only e-commerce assignment built with React, TypeScript, and DummyJSON. Product discovery, product detail and the shopping cart are implemented. Checkout and order confirmation remain pending.
 
 ## Assignment scope
 
 The assignment covers product discovery, product detail, cart, pricing, checkout, order confirmation, responsive/accessibility work, and final integration. No custom backend or real payment processing is planned.
 
-Implemented foundations: API and Data Layer, shared layout, reusable UI and feedback components, and a product listing connected to the API. Product detail fetching and cart/checkout flows are not implemented.
+The cart uses React Context and a reducer. It restores validated localStorage snapshots and reconciles stock when fresh products load.
 
 ## Technology
 
@@ -41,9 +41,9 @@ Set `VITE_API_BASE_URL=https://dummyjson.com` in `.env` when needed. Vite defaul
 2. **Phase 2 — API & Data Layer:** accepted; details in the Phase 2 report.
 3. **Phase 3 — Layout & UI Components:** completed / accepted with documented exceptions.
 4. **Phase 4 — Product Listing & API Integration:** officially accepted on 2026-12-25 with the documented P4-AC-08 and P4-DOD-09 stock traceability exceptions. See the [Phase 4 report](docs/phase-04-product-listing.md).
-5. **Phase 5 — Search, Filter, Sort & Pagination:** implementation and technical verification are complete on `feat/phase-5-search-filter-sort-pagination` with 286/286 tests. The corrected user-run live verifier passed 13/13 required checks; API-08 remains an optional unsupported provider capability. The user reports a reduced browser smoke at 15/15 PASS, accepted with disclosed responsive/accessibility and browser-scope exceptions. Official Phase 5 acceptance is **Accepted with Exceptions**; Phase 5A.6 and 5A.7 are complete, and Phase 5A.8 Git closure is pending. Phase 6 is ready after Git closure and has not started. See the [Phase 5 report](docs/phase-05-search-filter-sort-pagination.md).
-6. **Phase 6 — Product Detail:** connect the detail endpoint, handle invalid IDs, and define quantity behavior.
-7. **Phase 7 — Cart & Global State:** unique cart lines; integer quantities bounded by stock; persist to localStorage; recover corrupted storage and reconcile deleted/unavailable products on reload.
+5. **Phase 5 — Search, Filter, Sort & Pagination:** implementation and technical verification are complete on `feat/phase-5-search-filter-sort-pagination` with 286/286 tests. The corrected user-run live verifier passed 13/13 required checks; API-08 remains an optional unsupported provider capability. The user reports a reduced browser smoke at 15/15 PASS, accepted with disclosed responsive/accessibility and browser-scope exceptions. Official Phase 5 acceptance is **Accepted with Exceptions**; Phase 5A.6 and 5A.7 are complete, and Phase 5A.8 Git closure is pending. See the [Phase 5 report](docs/phase-05-search-filter-sort-pagination.md).
+6. **Phase 6 — Product Detail:** accepted with no new exceptions. See the [Phase 6 report](docs/phase-06-product-detail.md).
+7. **Phase 7 — Shopping Cart:** implemented, pending user acceptance. See the [Phase 7 report](docs/phase-07-shopping-cart.md).
 8. **Phase 8 — Pricing & Business Rules:** shipping is $5 when merchandise subtotal is below $100, otherwise free; `JUNIOR10` discounts 10% of merchandise subtotal up to $20 and excludes shipping; total is subtotal minus discount plus shipping. Format money to two decimals and define the rounding policy.
 9. **Phase 9 — Checkout & Order Confirmation:** form validation and checkout guards, empty-cart prevention, order ID creation, clear the cart only after successful order placement, and show operation notifications.
 10. **Phase 10 — UX, Responsive & Accessibility:** consistent operation feedback and integrated responsive/accessibility review, preserving Phase 3 evidence exceptions accurately.

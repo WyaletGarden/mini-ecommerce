@@ -20,6 +20,7 @@ export default function Header({ cartCount = 0 }: HeaderProps) {
 
 function HeaderNavigation({ cartCount }: Required<HeaderProps>) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const cartLabel = cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'Cart'
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors ${isActive ? 'bg-blue-50 text-blue-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'}`
 
@@ -35,7 +36,7 @@ function HeaderNavigation({ cartCount }: Required<HeaderProps>) {
         <NavLink to="/products" className={navClass}>
           Products
         </NavLink>
-        <NavLink to="/cart" className={navClass}>
+        <NavLink aria-label={cartLabel} to="/cart" className={navClass}>
           <ShoppingCart size={18} aria-hidden="true" />
           <span>Cart</span>
           {cartCount > 0 && (
@@ -68,7 +69,12 @@ function HeaderNavigation({ cartCount }: Required<HeaderProps>) {
           <NavLink to="/products" onClick={() => setMenuOpen(false)} className={navClass}>
             Products
           </NavLink>
-          <NavLink to="/cart" onClick={() => setMenuOpen(false)} className={navClass}>
+          <NavLink
+            aria-label={cartLabel}
+            to="/cart"
+            onClick={() => setMenuOpen(false)}
+            className={navClass}
+          >
             <ShoppingCart size={18} aria-hidden="true" /> Cart{cartCount > 0 && ` (${cartCount})`}
           </NavLink>
         </div>

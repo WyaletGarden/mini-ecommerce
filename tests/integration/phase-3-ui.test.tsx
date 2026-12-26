@@ -1,3 +1,4 @@
+import CartProvider from '@/providers/CartProvider'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -203,7 +204,13 @@ describe('layout and navigation', () => {
     render(
       <MemoryRouter initialEntries={['/fixture']}>
         <Routes>
-          <Route element={<MainLayout />}>
+          <Route
+            element={
+              <CartProvider>
+                <MainLayout />
+              </CartProvider>
+            }
+          >
             <Route path="/fixture" element={<h1>Nested route fixture</h1>} />
           </Route>
         </Routes>

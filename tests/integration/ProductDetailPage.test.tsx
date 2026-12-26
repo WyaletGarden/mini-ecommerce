@@ -1,3 +1,4 @@
+import CartProvider from '@/providers/CartProvider'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,6 +31,7 @@ function renderAt(path: string, includeNextProductLink = false) {
         <Route path="/products" element={<h1>Product listing</h1>} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: CartProvider },
   )
 }
 
@@ -68,7 +70,7 @@ describe('ProductDetailPage', () => {
     expect(screen.getByLabelText('Rating 4.2 out of 5')).toBeInTheDocument()
     expect(screen.getByText('3 available')).toBeInTheDocument()
     expect(screen.getByLabelText('Quantity')).toHaveTextContent('1')
-    expect(screen.getByRole('button', { name: 'Add to Cart' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add to Cart' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Decrease quantity' })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase quantity' }))
