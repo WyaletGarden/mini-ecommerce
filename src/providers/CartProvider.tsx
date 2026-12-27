@@ -6,7 +6,11 @@ import { cartReducer, cartTotals } from '@/utils/cart'
 export default function CartProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(readCart)
   const [persistence, setPersistence] = useState(initial.persistence)
-  const [state, dispatch] = useReducer(cartReducer, { items: initial.items, message: '' })
+  const [state, dispatch] = useReducer(cartReducer, {
+    items: initial.items,
+    message: '',
+    coupon: null,
+  })
   const saved = useRef(initial.items)
 
   useEffect(() => {

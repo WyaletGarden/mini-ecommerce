@@ -72,8 +72,12 @@ describe('validateCrossPageResults', () => {
 
   it('reports duplicate IDs and descending price violations, including page boundary order', () => {
     const pages = makePages(16)
-    pages.secondPage.products[0].id = pages.firstPage.products[0].id
-    pages.secondPage.products[0].price = pages.firstPage.products.at(-1)!.price + 1
+    const first = pages.firstPage.products[0]
+    const last = pages.firstPage.products.at(-1)
+    const next = pages.secondPage.products[0]
+    if (!first || !last || !next) throw new Error('Expected two populated pages')
+    next.id = first.id
+    next.price = last.price + 1
 
     const failures = validateCrossPageResults(pages)
     expect(failures).toContain('duplicate product IDs were returned across pages 1 and 2')
@@ -82,7 +86,9 @@ describe('validateCrossPageResults', () => {
 
   it('reports descending price violations within an individual page', () => {
     const pages = makePages(16)
-    pages.secondPage.products[1].price = pages.secondPage.products[0].price + 1
+    const [first, second] = pages.secondPage.products
+    if (!first || !second) throw new Error('Expected two products on page 2')
+    second.price = first.price + 1
 
     expect(validateCrossPageResults(pages)).toContain(
       'prices are not in descending order within one or both pages',

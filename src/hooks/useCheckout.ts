@@ -34,7 +34,7 @@ function changes(before: CartItem[], after: CartItem[]) {
 }
 
 export function useCheckout() {
-  const { items, dispatch } = useCart()
+  const { items, dispatch, coupon } = useCart()
   const client = useQueryClient()
   const navigate = useNavigate()
   const latest = useRef<CartItem[] | null>(null)
@@ -98,7 +98,7 @@ export function useCheckout() {
           return
         }
 
-        const order = createOrder(current)
+        const order = createOrder(current, coupon)
         for (const { productId } of order.items) dispatch({ type: 'remove', productId })
         dispatch({ type: 'dismiss' })
         void navigate('/order-confirmation/' + order.id, { replace: true, state: order })
@@ -112,7 +112,7 @@ export function useCheckout() {
         locked.current = false
       }
     },
-    [client, dispatch, navigate],
+    [client, dispatch, navigate, coupon],
   )
 
   useEffect(() => {

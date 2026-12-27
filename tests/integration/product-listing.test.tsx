@@ -547,10 +547,25 @@ describe('ProductListPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'History back' }))
     expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old')
+    expect(input).toHaveValue('old')
     await act(async () => {
       vi.advanceTimersByTime(400)
     })
     expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=old')
+  })
+
+  it('restores the applied keyword when returning to a cleared search history entry', async () => {
+    renderPage('/products?q=phone')
+    await screen.findByText(product.title)
+    const input = screen.getByRole('searchbox', { name: 'Search products' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(input).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: 'History back' }))
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=phone')
+    expect(input).toHaveValue('phone')
+    fireEvent.click(screen.getByRole('button', { name: 'History forward' }))
+    expect(input).toHaveValue('')
   })
 
   it('commits pending search when category or sort changes', async () => {

@@ -583,6 +583,12 @@ describe('Product Service runtime validation', () => {
     })
   })
 
+  it('rejects a valid product returned for a different detail ID', async () => {
+    mockGet.mockResolvedValue({ data: mockProduct })
+
+    await expect(getProductById(2)).rejects.toMatchObject({ kind: 'validation' })
+  })
+
   it('rejects an invalid product search response', async () => {
     mockGet.mockResolvedValue({
       data: {

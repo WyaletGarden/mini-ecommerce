@@ -50,7 +50,11 @@ export default function ProductListPage() {
   )
   const searchTimer = useRef<number | null>(null)
   const [draftState, setDraftState] = useState({ locationKey: location.key, value: state.q })
-  const draft = draftState.locationKey === location.key ? draftState.value : state.q
+  // Discard the previous entry's draft so Back cannot restore a submitted or cleared value.
+  if (draftState.locationKey !== location.key) {
+    setDraftState({ locationKey: location.key, value: state.q })
+  }
+  const draft = draftState.value
 
   const navigateTo = useCallback(
     (next: typeof state, replace = false) => {
@@ -128,14 +132,14 @@ export default function ProductListPage() {
         <p className="mt-3 text-slate-600">Browse products from our catalog.</p>
       </div>
 
-      <div className="mb-7 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[minmax(15rem,2fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto] lg:items-end">
+      <div className="mb-7 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[minmax(15rem,2fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto] lg:items-end">
         <form
           role="search"
           onSubmit={(event) => {
             event.preventDefault()
             applyDraft()
           }}
-          className="grid gap-1.5"
+          className="grid grid-cols-1 gap-1.5"
         >
           <label htmlFor="product-search" className="text-sm font-medium text-slate-800">
             Search products
@@ -162,7 +166,7 @@ export default function ProductListPage() {
           </div>
         </form>
 
-        <div className="grid gap-1.5">
+        <div className="grid grid-cols-1 gap-1.5">
           <label htmlFor="product-category" className="text-sm font-medium text-slate-800">
             Category
           </label>
@@ -206,7 +210,7 @@ export default function ProductListPage() {
           )}
         </div>
 
-        <div className="grid gap-1.5">
+        <div className="grid grid-cols-1 gap-1.5">
           <label htmlFor="product-sort" className="text-sm font-medium text-slate-800">
             Sort by
           </label>

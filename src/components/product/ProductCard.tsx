@@ -55,6 +55,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             {formatPrice(product.price)}
           </p>
           <span
+            role="img"
             className="inline-flex items-center gap-1 text-sm text-slate-700"
             aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
           >

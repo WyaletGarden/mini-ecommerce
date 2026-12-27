@@ -62,7 +62,11 @@ export async function getProductById(
     ...(fresh && { params: { _: Date.now() } }),
   })
 
-  return validateResponse(productSchema, data, 'product')
+  const product = validateResponse(productSchema, data, 'product')
+  if (product.id !== id) {
+    throw new ApiError('Unexpected product ID.', { kind: 'validation' })
+  }
+  return product
 }
 
 export async function searchProducts(

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { productSchema } from './product.schema'
+import { calculatePricing, DISCOUNT_CODE } from '@/utils/pricing'
 
 const cents = z.int().nonnegative()
 const lineSchema = z
@@ -22,7 +23,19 @@ export const orderSchema = z
     items: z.array(lineSchema).min(1),
     totalQuantity: z.int().positive(),
     subtotalCents: cents,
+    coupon: z.literal(DISCOUNT_CODE).nullable(),
+    shippingCents: cents,
+    discountCents: cents,
+    totalCents: cents,
   })
+  .refine((order) => {
+    const expected = calculatePricing(order.subtotalCents, order.coupon)
+    return (
+      order.shippingCents === expected.shippingCents &&
+      order.discountCents === expected.discountCents &&
+      order.totalCents === expected.totalCents
+    )
+  }, 'Inconsistent order pricing.')
   .refine(
     ({ items, totalQuantity, subtotalCents }) =>
       new Set(items.map((item) => item.productId)).size === items.length &&
@@ -32,4 +45,4 @@ export const orderSchema = z
   )
 
 export type Order = z.infer<typeof orderSchema>
-export type OrderSummaryData = Pick<Order, 'items' | 'totalQuantity' | 'subtotalCents'>
+export type OrderSummaryData = Omit<Order, 'id' | 'createdAt' | 'status' | 'currency'>

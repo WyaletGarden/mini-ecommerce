@@ -42,7 +42,7 @@ function HeaderNavigation({ cartCount }: Required<HeaderProps>) {
           {cartCount > 0 && (
             <span
               className="rounded-full bg-blue-700 px-2 py-0.5 text-xs text-white"
-              aria-label={`${cartCount} items`}
+              aria-hidden="true"
             >
               {cartCount}
             </span>

@@ -68,6 +68,8 @@ describe('ProductDetailPage', () => {
     expect(screen.getByText('$19.50')).toBeInTheDocument()
     expect(screen.getByText('home-goods')).toBeInTheDocument()
     expect(screen.getByLabelText('Rating 4.2 out of 5')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rating 4.2 out of 5' })).toBeVisible()
+    expect(screen.getByRole('group', { name: 'Product images' })).toBeVisible()
     expect(screen.getByText('3 available')).toBeInTheDocument()
     expect(screen.getByLabelText('Quantity')).toHaveTextContent('1')
     expect(screen.getByRole('button', { name: 'Add to Cart' })).toBeEnabled()

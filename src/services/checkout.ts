@@ -13,11 +13,7 @@ export async function checkProducts(client: QueryClient, items: CartItem[]) {
     items.map(({ productId }) =>
       client.fetchQuery({
         queryKey: [...checkoutKey, ...productKeys.detail(productId)],
-        queryFn: async ({ signal }) => {
-          const product = await getProductById(productId, signal, true)
-          if (product.id !== productId) throw new Error('Unexpected product ID.')
-          return product
-        },
+        queryFn: ({ signal }) => getProductById(productId, signal, true),
         staleTime: 0,
         gcTime: 0,
         retry: false,

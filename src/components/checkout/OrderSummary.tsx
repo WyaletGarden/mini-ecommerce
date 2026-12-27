@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { OrderSummaryData } from '@/schemas/order.schema'
 import { formatPrice } from '@/utils/format-price'
+import PriceBreakdown from './PriceBreakdown'
 
 export default function OrderSummary({
   summary,
@@ -9,8 +10,7 @@ export default function OrderSummary({
   summary: OrderSummaryData
   children?: ReactNode
 }) {
-  const { items, totalQuantity, subtotalCents } = summary
-  const total = formatPrice(subtotalCents / 100)
+  const { items, totalQuantity } = summary
   return (
     <section
       aria-labelledby="order-summary"
@@ -46,16 +46,7 @@ export default function OrderSummary({
           </li>
         ))}
       </ul>
-      <dl className="space-y-3 border-t border-slate-200 pt-4 tabular-nums">
-        <div className="flex flex-wrap justify-between gap-2 text-sm text-slate-700">
-          <dt>Subtotal</dt>
-          <dd>{total}</dd>
-        </div>
-        <div className="flex flex-wrap justify-between gap-2 font-display text-xl font-bold">
-          <dt>Total</dt>
-          <dd className="text-blue-700">{total}</dd>
-        </div>
-      </dl>
+      <PriceBreakdown pricing={summary} />
       {children}
     </section>
   )

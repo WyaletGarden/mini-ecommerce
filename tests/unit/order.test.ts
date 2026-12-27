@@ -13,6 +13,35 @@ const item = {
 const other = { ...item, productId: 8, title: 'Ink', quantity: 1, price: 0.1 }
 
 describe('simulated order', () => {
+  it.each([
+    [99.99, null, 500, 0, 10499],
+    [99.99, 'JUNIOR10', 500, 1000, 9499],
+    [100, 'JUNIOR10', 0, 1000, 9000],
+    [200, 'JUNIOR10', 0, 2000, 18000],
+    [240, 'JUNIOR10', 0, 2000, 22000],
+    [1.04, 'JUNIOR10', 500, 10, 594],
+    [1.05, 'JUNIOR10', 500, 11, 594],
+  ] as const)(
+    'prices a $%s subtotal with code %s',
+    (price, coupon, shippingCents, discountCents, totalCents) => {
+      const order = createOrder([{ ...item, quantity: 1, price }], coupon)
+      expect(order).toMatchObject({ coupon, shippingCents, discountCents, totalCents })
+    },
+  )
+
+  it('rejects an unrecognized code or altered charges even if the lines are valid', () => {
+    const order = createOrder([item], 'JUNIOR10')
+    for (const change of [
+      { coupon: 'OTHER' },
+      { coupon: null },
+      { shippingCents: 0, totalCents: 272 },
+      { discountCents: 80, totalCents: 723 },
+      { totalCents: 1 },
+    ]) {
+      expect(orderSchema.safeParse({ ...order, ...change }).success).toBe(false)
+    }
+  })
+
   it('snapshots the exact reviewed cents and quantity without cart references', () => {
     const items = [{ ...item }, other]
     const order = createOrder(items)
@@ -84,6 +113,7 @@ describe('simulated order', () => {
         items: [...order.items, ...order.items],
         totalQuantity: 6,
         subtotalCents: 606,
+        totalCents: 1106,
       }).success,
     ).toBe(false)
   })

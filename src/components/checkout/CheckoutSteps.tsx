@@ -21,7 +21,7 @@ const back = (
 )
 
 export default function CheckoutSteps() {
-  const { items } = useCart()
+  const { items, coupon } = useCart()
   const { state, retry, review, edit, confirm } = useCheckout()
   const form = useForm<ShippingInfo>({ resolver: zodResolver(checkoutSchema) })
   const heading = useRef<HTMLHeadingElement>(null)
@@ -120,7 +120,7 @@ export default function CheckoutSteps() {
         </section>
         <div className="mt-2">{back}</div>
       </div>
-      <OrderSummary summary={orderSummary(items)}>
+      <OrderSummary summary={orderSummary(items, coupon)}>
         <p className="mt-5 text-sm text-slate-600">
           This is a simulated order. No payment will be taken.
         </p>

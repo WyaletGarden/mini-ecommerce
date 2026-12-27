@@ -71,7 +71,7 @@ function ProductGallery({ product }: { product: ProductDetailsProduct }) {
         )}
       </div>
       {images.length > 1 && (
-        <div aria-label="Product images" className="mt-3 flex flex-wrap gap-3">
+        <div role="group" aria-label="Product images" className="mt-3 flex flex-wrap gap-3">
           {images.map((image, index) => (
             <button
               key={image}
@@ -149,6 +149,7 @@ function ProductDetails({
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <span
+              role="img"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700"
               aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
             >

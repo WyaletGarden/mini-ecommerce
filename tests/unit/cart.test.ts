@@ -9,7 +9,7 @@ const product = {
   stock: 4,
   thumbnail: 'https://example.org/book',
 }
-const empty: CartState = { items: [], message: '' }
+const empty: CartState = { items: [], message: '', coupon: null }
 const add = { type: 'add', product, quantity: 2 } as const
 const start = cartReducer(empty, add)
 const item = start.items[0]!

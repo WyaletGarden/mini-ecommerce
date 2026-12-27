@@ -108,7 +108,28 @@ async function review() {
   await heading('Review your order')
 }
 
+function expectPrices(subtotal: string, total: string, shipping = '$5.00') {
+  expect(screen.getByText('Subtotal').nextElementSibling?.textContent).toBe(subtotal)
+  expect(screen.getByText('Shipping').nextElementSibling?.textContent).toBe(shipping)
+  expect(screen.getByText('Total').nextElementSibling?.textContent).toBe(total)
+}
+
 describe('checkout entry', () => {
+  it('charges shipping only and shows no negative zero for free merchandise with a code', async () => {
+    storage.getItem.mockReturnValue(saved([{ ...item, price: 0 }]))
+    get.mockResolvedValue({ data: { ...product, price: 0 } })
+    mount('/cart')
+    enter('Discount code', 'JUNIOR10')
+    click('Apply')
+    expect(screen.getByText('Discount (JUNIOR10)').nextElementSibling?.textContent).toBe('$0.00')
+    click('Checkout')
+    await review()
+    expectPrices('$0.00', '$5.00')
+    click('Confirm order')
+    await heading('Order confirmed')
+    expectPrices('$0.00', '$5.00')
+  })
+
   it('waits for the synchronous cart restore and guards direct empty access', () => {
     storage.getItem.mockReturnValue(null)
     mount()
@@ -164,7 +185,7 @@ describe('checkout entry', () => {
       /quantity reduced to 1.*price of Notebook changed/,
     )
     expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeVisible()
-    expect(screen.getAllByText('$4.01')).toHaveLength(2)
+    expectPrices('$4.01', '$9.01')
     expect(storage.setItem).toHaveBeenCalledTimes(1)
   })
 
@@ -176,7 +197,7 @@ describe('checkout entry', () => {
     mount()
     expect(await screen.findByRole('alert')).toHaveTextContent(/Could not verify Pencil/)
     expect(button('Review order')).toBeDisabled()
-    expect(screen.getAllByText('$11.01')).toHaveLength(2)
+    expectPrices('$11.01', '$16.01')
     fill()
     click('Retry product check')
     await ready()
@@ -206,7 +227,7 @@ describe('shipping and review', () => {
       expect(screen.getByText(text).textContent).toBe(text)
     }
     expect(screen.getByText('2 × $2.35')).toBeVisible()
-    expect(screen.getAllByText('$4.70', { selector: 'dd' })).toHaveLength(2)
+    expectPrices('$4.70', '$9.70')
     click('Edit shipping information')
     expect(await heading('Shipping information')).toHaveFocus()
     expect(field('Full name')).toHaveValue('Ánh')
@@ -232,6 +253,44 @@ describe('shipping and review', () => {
 })
 
 describe('confirmation checks', () => {
+  it('applies a cart code once and reprices shipping and discount through review and receipt', async () => {
+    mount('/cart')
+    expectPrices('$4.70', '$9.70')
+    enter('Discount code', 'INVALID')
+    click('Apply')
+    expect(field('Discount code')).toHaveAccessibleDescription(/invalid/i)
+    expectPrices('$4.70', '$9.70')
+    enter('Discount code', 'JUNIOR10')
+    click('Apply')
+    expectPrices('$4.70', '$9.23')
+    click('Remove code')
+    expectPrices('$4.70', '$9.70')
+    enter('Discount code', 'JUNIOR10')
+    click('Apply')
+    click('Checkout')
+    await review()
+    expectPrices('$4.70', '$9.23')
+    get.mockResolvedValue({ data: { ...product, price: 50 } })
+    click('Confirm order')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/price of Notebook changed/)
+    expectPrices('$100.00', '$90.00', '$0.00')
+    click('Review order')
+    await heading('Review your order')
+    expectPrices('$100.00', '$90.00', '$0.00')
+    click('Confirm order')
+    await heading('Order confirmed')
+    expectPrices('$100.00', '$90.00', '$0.00')
+    expect(location.state).toMatchObject({
+      coupon: 'JUNIOR10',
+      discountCents: 1000,
+      shippingCents: 0,
+      totalCents: 9000,
+    })
+    act(() => dispatch({ type: 'add', product, quantity: 2 }))
+    act(() => void navigate('/cart'))
+    expectPrices('$4.70', '$9.70')
+  })
+
   it('ignores a trailing double click from the review step', async () => {
     mount()
     await review()
@@ -287,23 +346,23 @@ describe('confirmation checks', () => {
   )
 
   it.each([
-    [{ price: 4 }, /price of Notebook changed/, '$8.00'],
-    [{ stock: 1 }, /quantity reduced to 1/, '$2.35'],
-    [{ title: 'New title' }, /details changed/, '$4.70'],
-  ] as const)('requires another review after %o', async (update, message, total) => {
+    [{ price: 4 }, /price of Notebook changed/, '$8.00', '$13.00'],
+    [{ stock: 1 }, /quantity reduced to 1/, '$2.35', '$7.35'],
+    [{ title: 'New title' }, /details changed/, '$4.70', '$9.70'],
+  ] as const)('requires another review after %o', async (update, message, subtotal, total) => {
     mount()
     await review()
     get.mockResolvedValue({ data: { ...product, ...update } })
     click('Confirm order')
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(field('Full name')).toHaveValue('Ánh')
-    expect(screen.getAllByText(total, { selector: 'dd' })).toHaveLength(2)
+    expectPrices(subtotal, total)
     expect(screen.queryByRole('button', { name: 'Confirm order' })).toBeNull()
     click('Review order')
     await heading('Review your order')
     click('Confirm order')
     expect(await heading('Order confirmed')).toBeVisible()
-    expect(screen.getAllByText(total, { selector: 'dd' })).toHaveLength(2)
+    expectPrices(subtotal, total)
     expect(get).toHaveBeenCalledTimes(3)
   })
 
@@ -345,7 +404,7 @@ describe('confirmation checks', () => {
       await act(async () => pending.resolve({ data: { ...product, price: 9, stock: 1 } }))
       expect(await screen.findByRole('alert')).toHaveTextContent(/cart changed/)
       expect(screen.getByRole('link', { name: 'Cart, 3 items' })).toBeVisible()
-      expect(screen.getAllByText('$7.05', { selector: 'dd' })).toHaveLength(2)
+      expectPrices('$7.05', '$12.05')
       expect(location.pathname).toBe('/checkout')
       expect(storage.setItem).toHaveBeenCalledTimes(1)
     },
@@ -411,7 +470,7 @@ describe('receipt and persistence', () => {
     )
     expect(screen.getByText(/No payment has been processed/)).toBeVisible()
     expect(screen.getByText('3 × $1.01')).toBeVisible()
-    expect(screen.getAllByText('$7.73')).toHaveLength(2)
+    expectPrices('$7.73', '$12.73')
     expect(
       within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
         name: 'Cart',

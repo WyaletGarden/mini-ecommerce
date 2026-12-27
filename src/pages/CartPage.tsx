@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Minus, Plus, Trash2 } from 'lucide-react'
 import Button from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
+import PriceBreakdown from '@/components/checkout/PriceBreakdown'
 import EmptyState from '@/components/ui/EmptyState'
 import { useCart } from '@/hooks/useCart'
-import { lineCents, type CartItem } from '@/utils/cart'
+import { cartAmounts, lineCents, type CartItem } from '@/utils/cart'
+import { calculatePricing, DISCOUNT_CODE } from '@/utils/pricing'
 import { formatPrice } from '@/utils/format-price'
 import { isOrderable } from '@/utils/order'
 
@@ -88,8 +91,59 @@ function CartLine({ item }: { item: CartItem }) {
   )
 }
 
+function DiscountCode() {
+  const { coupon, dispatch } = useCart()
+  const [code, setCode] = useState('')
+  const [invalid, setInvalid] = useState(false)
+
+  if (coupon) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="font-semibold text-emerald-800">{coupon} applied</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => dispatch({ type: 'coupon', coupon: null })}
+        >
+          Remove code
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (code.trim() !== DISCOUNT_CODE) {
+          setInvalid(true)
+          event.currentTarget.querySelector('input')?.focus()
+          return
+        }
+        dispatch({ type: 'coupon', coupon: DISCOUNT_CODE })
+        setCode('')
+      }}
+    >
+      <Input
+        label="Discount code"
+        autoComplete="off"
+        value={code}
+        onChange={(event) => {
+          setCode(event.target.value)
+          setInvalid(false)
+        }}
+        error={invalid ? 'Invalid discount code.' : undefined}
+      />
+      <Button variant="outline" type="submit" className="w-full" disabled={!code.trim()}>
+        Apply
+      </Button>
+    </form>
+  )
+}
+
 export default function CartPage() {
-  const { items, totalQuantity, subtotal, persistence } = useCart()
+  const { items, totalQuantity, coupon, persistence } = useCart()
   const navigate = useNavigate()
   const ready = persistence !== 'recovered' && isOrderable(items)
   const back = (
@@ -137,11 +191,9 @@ export default function CartPage() {
                 <dt>Total quantity</dt>
                 <dd>{totalQuantity}</dd>
               </div>
-              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-4 font-display text-xl font-bold">
-                <dt>Subtotal</dt>
-                <dd className="text-blue-700">{formatPrice(subtotal)}</dd>
-              </div>
             </dl>
+            <DiscountCode />
+            <PriceBreakdown pricing={calculatePricing(cartAmounts(items).subtotalCents, coupon)} />
             {items.some((item) => !item.stock) && (
               <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
                 Totals include unavailable products. You can remove them or check back later.

@@ -1,63 +1,73 @@
-# Mini E-Commerce
+# Mini E-Commerce · NovaStore
 
-Frontend-only e-commerce assignment built with React, TypeScript, and DummyJSON. Product discovery, product detail and the shopping cart are implemented. Checkout and order confirmation remain pending.
+A frontend-only store for the [original assignment](docs/project-requirements.md). Browse DummyJSON products, manage a cart, validate shipping information and review a simulated order. No payment, account, backend, inventory reservation or external order submission is involved. Use synthetic shipping details.
 
-## Assignment scope
+## Run locally
 
-The assignment covers product discovery, product detail, cart, pricing, checkout, order confirmation, responsive/accessibility work, and final integration. No custom backend or real payment processing is planned.
+Use Node.js and pnpm. Phase 9 used Node 26.13.1 and pnpm 12.23.0 on Windows. From the repository root, copy the example only if you need a local environment file.
 
-The cart uses React Context and a reducer. It restores validated localStorage snapshots and reconciles stock when fresh products load.
-
-## Technology
-
-React 19, TypeScript, Vite, React Router, Tailwind CSS, Axios, TanStack Query, Zod, Zustand, React Hook Form, Vitest, React Testing Library, ESLint, Prettier, and pnpm. Phase 3 is recorded as **Completed / Accepted with Documented Exceptions**; see the [Phase 3 report](docs/phase-03-layout-ui.md).
-
-## Setup and commands
-
-Requirements: Node.js compatible with the installed Vite version and pnpm.
-
-```bash
-pnpm install
-pnpm run dev
-pnpm run typecheck
-pnpm run lint
-pnpm run format:check
-pnpm run test
-pnpm run build
+```powershell
+pnpm.cmd install --frozen-lockfile
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+pnpm.cmd run dev
 ```
 
-Set `VITE_API_BASE_URL=https://dummyjson.com` in `.env` when needed. Vite defaults to `http://localhost:5173`.
+Use `pnpm` instead of `pnpm.cmd` on other platforms. Set `VITE_API_BASE_URL=https://dummyjson.com` before dev or build. The application requires this public value. Keep secrets out of Vite variables. Open the URL Vite prints, normally [localhost:5173](http://localhost:5173). Use localhost or HTTPS for order UUID generation. Production hosting needs SPA fallback to `index.html`.
 
-## Phase reports
+## Shopping flow
 
-- [Phase 1 — Initialization](docs/phase-01-initialization.md)
-- [Phase 2 — API & Data Layer](docs/phase-02-data-layer.md)
-- [Phase 3 — Layout & UI Components](docs/phase-03-layout-ui.md)
-- Postman collection and environment are under [`docs/postman/`](docs/postman/).
+- **Discover** at `/products`. The root redirects here. Search by keyword, choose a category, sort by price or reset filters. Search waits 400 ms or submits immediately. The URL retains applied state, e.g. `/products?q=phone&category=smartphones&sortBy=price&order=desc&page=2`. Pages contain up to 12 products.
+- **Inspect** at `/products/:id`. Select a thumbnail and a quantity within remaining stock. One cart line represents each product. The badge counts units.
+- **Edit** at `/cart`. Adjust quantities, remove items or apply and remove the optional code `JUNIOR10`. The code is trimmed and case-sensitive. It stays in memory through checkout and resets when the cart empties or the page reloads.
+- **Review** at `/checkout`. Enter a name, email, phone with 7–15 digits and shipping address. Edit before confirmation. Fresh product checks run on entry and confirmation. A price, quantity, title or image change requires review again. Missing or unavailable products block purchase and remain removable.
+- **Confirm** at `/order-confirmation/:orderId`. A validated local order snapshot precedes cart clearing. Reload works while matching browser history state survives. A copied URL without state safely reports unavailable details. Unknown routes link back to products.
 
-## Roadmap
+### Pricing
 
-1. **Phase 1 — Initialization:** completed (repository README records completion; no separate acceptance metrics were recoverable from the empty historical report).
-2. **Phase 2 — API & Data Layer:** accepted; details in the Phase 2 report.
-3. **Phase 3 — Layout & UI Components:** completed / accepted with documented exceptions.
-4. **Phase 4 — Product Listing & API Integration:** officially accepted on 2026-12-25 with the documented P4-AC-08 and P4-DOD-09 stock traceability exceptions. See the [Phase 4 report](docs/phase-04-product-listing.md).
-5. **Phase 5 — Search, Filter, Sort & Pagination:** implementation and technical verification are complete on `feat/phase-5-search-filter-sort-pagination` with 286/286 tests. The corrected user-run live verifier passed 13/13 required checks; API-08 remains an optional unsupported provider capability. The user reports a reduced browser smoke at 15/15 PASS, accepted with disclosed responsive/accessibility and browser-scope exceptions. Official Phase 5 acceptance is **Accepted with Exceptions**; Phase 5A.6 and 5A.7 are complete, and Phase 5A.8 Git closure is pending. See the [Phase 5 report](docs/phase-05-search-filter-sort-pagination.md).
-6. **Phase 6 — Product Detail:** accepted with no new exceptions. See the [Phase 6 report](docs/phase-06-product-detail.md).
-7. **Phase 7 — Shopping Cart:** implemented, pending user acceptance. See the [Phase 7 report](docs/phase-07-shopping-cart.md).
-8. **Phase 8 — Pricing & Business Rules:** shipping is $5 when merchandise subtotal is below $100, otherwise free; `JUNIOR10` discounts 10% of merchandise subtotal up to $20 and excludes shipping; total is subtotal minus discount plus shipping. Format money to two decimals and define the rounding policy.
-9. **Phase 9 — Checkout & Order Confirmation:** form validation and checkout guards, empty-cart prevention, order ID creation, clear the cart only after successful order placement, and show operation notifications.
-10. **Phase 10 — UX, Responsive & Accessibility:** consistent operation feedback and integrated responsive/accessibility review, preserving Phase 3 evidence exceptions accurately.
-11. **Phase 11 — Final Integration & Acceptance:** integrated regression, final acceptance, and deployment readiness.
+USD unit prices round to cents before multiplying by quantity. Shipping is $5.00 below a $100.00 merchandise subtotal and $0.00 from $100.00. JUNIOR10 takes 10% of merchandise only, rounded once to the nearest cent with half cents up, capped at $20.00. **Total = subtotal − discount + shipping**. For example, two $2.35 items with the code cost $4.70 − $0.47 + $5.00 = $9.23. The original §3 rules supersede the historical Phase 8 subtotal-only behavior.
 
-Operation notifications and normalized API errors belong in the phase that owns each operation. Wishlist, demo authentication, and dark mode are optional and outside the required roadmap.
+## Architecture and API
 
-## UI Design References
+React 19, TypeScript, Vite, Tailwind CSS, React Router and Lucide implement [NovaStore Blue](docs/design/DESIGN.md). The exported [screens](docs/design/screens/) and [prototypes](docs/design/prototypes/) are visual references. The assignment governs behavior.
 
-The application uses the NovaStore Blue visual design direction.
+| Location                                       | Responsibility                                                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `src/routes`, `layouts`, `pages`, `components` | Navigation, shared controls, status feedback, product UI and lazy checkout steps                           |
+| `src/constants`, `hooks`, `services`           | Query keys and TanStack Query, Axios GET requests with cancellation, errors and runtime parsing            |
+| `src/schemas`, `types`, `utils`                | Zod contracts and inferred types, URL normalization, reducer, cent calculations and snapshot creation      |
+| `src/providers`                                | Query client and cart Context with useReducer. The URL owns filters. React Hook Form owns shipping fields. |
+| `tests/unit`, `tests/integration`, `scripts`   | Vitest, Testing Library and jsdom with mocks, plus an independent live verifier                            |
 
-- `docs/design/DESIGN.md`: Design system and visual guidelines.
-- `docs/design/screens/`: Reference screenshots.
-- `docs/design/prototypes/`: Static HTML prototypes exported from Stitch.
+The [Phase 2 contracts](docs/phase-02-data-layer.md) and [Postman files](docs/postman/) cover the [DummyJSON products API](https://dummyjson.com/docs/products). Reads use `/products`, `/products/:id`, `/products/search`, `/products/categories` and `/products/category/:slug`. For combined search and category, the app validates all search candidates before filtering, sorting and paging locally. The optional provider probe API-08 is unsupported. [DummyJSON carts](https://dummyjson.com/docs/carts) are reference material only.
 
-Design references do not override assignment requirements, business rules,
-or application architecture.
+The cart restores version 1 items from `mini-ecommerce-cart` in localStorage. Recovery protects damaged data until explicit replacement. Storage errors allow memory-only use and can leave an older saved cart. Stock and prices are latest-known until refreshed. Zero stock retains a blocked line. Shipping details stay in the form flow. Only a validated receipt travels in history state. There is no order history or cross-tab synchronization.
+
+## Tests, build and preview
+
+```powershell
+pnpm.cmd run typecheck
+pnpm.cmd run lint
+pnpm.cmd run format:check
+pnpm.cmd run test
+pnpm.cmd run build
+pnpm.cmd audit
+git diff --check
+git diff --cached --check
+node --experimental-strip-types ./scripts/verify-live-api.mjs
+pnpm.cmd run preview --host 127.0.0.1 --port 48179 --strictPort
+```
+
+The first eight commands are the established quality gates. `pnpm.cmd run test:watch` runs Vitest interactively. The audit and live checks require network access. Build produces `dist/`. Open [the local preview](http://127.0.0.1:48179/) and run the shopping flow above. Use a disposable profile for storage tests.
+
+## Verification and phase records
+
+**Officially accepted on 2026-12-27 (Asia/Bangkok).** The user accepted Phase 9 and the Mini E-Commerce project for final Git closure. All 15 project acceptance criteria passed. Documentation closure is complete. The final commit, merges, post-merge checks, version and tag, and clean-tree verification remain pending.
+
+The [Phase 9 report and manual Git handoff](docs/phase-09-final-integration-verification.md) records 429 passing tests, eight passing gates, 13 required live checks, 48 integration scenarios, 23 mandatory requirement groups, five responsive widths, 50 Phase 9 acceptance criteria and 18 Phase 9 completion checks. No mandatory blockers remain. Chrome and Edge were exercised, including 200% zoom in Chrome. Firefox, WebKit and screen-reader speech remain unverified. No full WCAG claim is made.
+
+Historical decisions remain in force. Phase 3 waived detailed contrast, zoom and assistive technology evidence and the knowledge retest. Phase 4 accepted the stock badge and traceability gap. The supplied assignment now confirms stock status suffices. Phase 5 accepted reduced responsive, accessibility and browser coverage. See the reports for their original statuses.
+
+- [1 · Initialization](docs/phase-01-initialization.md) · [2 · Data layer](docs/phase-02-data-layer.md)
+- [3 · Shared UI](docs/phase-03-layout-ui.md) · [3.5 · Design alignment](docs/phase-03-5-design-alignment.md)
+- [4 · Product listing](docs/phase-04-product-listing.md) · [5 · Discovery](docs/phase-05-search-filter-sort-pagination.md)
+- [6 · Product detail](docs/phase-06-product-detail.md) · [7 · Cart](docs/phase-07-shopping-cart.md) · [8 · Checkout](docs/phase-08-checkout-order-confirmation.md)

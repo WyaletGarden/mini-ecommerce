@@ -307,6 +307,7 @@ describe('product presentation', () => {
     )
     expect(screen.getByText('$19.99')).toBeInTheDocument()
     expect(screen.getByLabelText('Rating 0.0 out of 5')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rating 0.0 out of 5' })).toBeVisible()
     expect(screen.getByText('Out of stock')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: `View ${product.title}` })).toHaveAttribute(
       'href',

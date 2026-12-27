@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { productSchema } from '@/schemas/product.schema'
 import { normalizeProductQuantity } from './product-detail'
+import type { Coupon } from './pricing'
 
 const snapshotSchema = productSchema.pick({
   id: true,
@@ -18,8 +19,10 @@ export type CartItem = z.infer<typeof cartItemSchema>
 export interface CartState {
   items: CartItem[]
   message: string
+  coupon: Coupon
 }
 export type CartAction =
+  | { type: 'coupon'; coupon: Coupon }
   | { type: 'add'; product: CartProduct; quantity: number }
   | { type: 'update'; productId: number; quantity: number }
   | { type: 'adjust'; productId: number; delta: 1 | -1 }
@@ -74,7 +77,7 @@ function reconcile(state: CartState, products: CartProduct[]): CartState {
     return { productId: item.productId, stock, price, title, thumbnail, quantity }
   })
   if (items.every((item, index) => item === state.items[index])) return state
-  return { items, message: messages.join(' ') || state.message }
+  return { ...state, items, message: messages.join(' ') || state.message }
 }
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
@@ -82,6 +85,14 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   if (action.type === 'reconcile') return reconcile(state, action.products)
   const reject = (message: string) => ({ ...state, message })
   const { items } = state
+  if (action.type === 'coupon') {
+    if (!items.length) return state
+    return {
+      ...state,
+      coupon: action.coupon,
+      message: action.coupon ? `${action.coupon} applied.` : 'Discount removed.',
+    }
+  }
   if (action.type === 'add') {
     const parsed = snapshotSchema.safeParse(action.product)
     if (!parsed.success || !Number.isSafeInteger(action.quantity) || action.quantity < 1)
@@ -93,6 +104,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return reject('Not enough stock to add that quantity.')
     const next = { productId: id, ...snapshot, quantity }
     return {
+      ...state,
       items: current ? items.map((item) => (item === current ? next : item)) : [...items, next],
       message: `Added ${action.quantity} × ${next.title} to your cart. ${quantity} in cart.`,
     }
@@ -102,12 +114,14 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   if (action.type === 'remove')
     return {
       items: items.filter((item) => item !== current),
+      coupon: items.length === 1 ? null : state.coupon,
       message: `Removed ${current.title} from your cart.`,
     }
   const quantity = action.type === 'adjust' ? current.quantity + action.delta : action.quantity
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > current.stock)
     return reject('Quantity must be within available stock.')
   return {
+    ...state,
     items: items.map((item) => (item === current ? { ...item, quantity } : item)),
     message: `${current.title} quantity updated to ${quantity}.`,
   }
