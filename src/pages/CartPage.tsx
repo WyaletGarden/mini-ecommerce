@@ -10,7 +10,7 @@ import PriceBreakdown from '@/components/checkout/PriceBreakdown'
 import EmptyState from '@/components/ui/EmptyState'
 import { useCart } from '@/hooks/useCart'
 import { cartAmounts, lineCents, type CartItem } from '@/utils/cart'
-import { calculatePricing, DISCOUNT_CODE } from '@/utils/pricing'
+import { calculatePricing, DISCOUNT_CODE, FREE_SHIPPING_CENTS } from '@/utils/pricing'
 import { formatPrice } from '@/utils/format-price'
 import { isOrderable } from '@/utils/order'
 
@@ -191,7 +191,7 @@ export default function CartPage() {
               )}
               <p className="flex items-start gap-2 border-t border-control pt-4 text-xs leading-relaxed text-muted">
                 <Truck aria-hidden="true" size={18} className="shrink-0 text-success" />
-                Free shipping from $100 before discounts.
+                Free shipping from {formatPrice(FREE_SHIPPING_CENTS / 100)} before discounts.
               </p>
             </aside>
           </div>

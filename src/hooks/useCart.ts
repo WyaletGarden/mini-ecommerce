@@ -1,8 +1,10 @@
 import { createContext, useContext, type Dispatch } from 'react'
 import type { CartAction, CartState, cartTotals } from '@/utils/cart'
+import type { createProductObservations } from '@/services/product-observations'
 import type { Persistence } from '@/services/cart-storage'
 
 type CartValue = CartState &
+  Pick<ReturnType<typeof createProductObservations>, 'beginCheckoutCheck' | 'collectCandidates'> &
   ReturnType<typeof cartTotals> & {
     dispatch: Dispatch<CartAction>
     persistence: Persistence

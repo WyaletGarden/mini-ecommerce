@@ -288,7 +288,9 @@ describe('confirmation checks', () => {
     })
     act(() => dispatch({ type: 'add', product, quantity: 2 }))
     act(() => void navigate('/cart'))
-    expectPrices('$4.70', '$9.70')
+    // The coupon cleared, but the last confirmed unit price is still $50.00.
+    expect(screen.queryByText('Discount (JUNIOR10)')).toBeNull()
+    expectPrices('$100.00', '$100.00', '$0.00')
   })
 
   it('ignores a trailing double click from the review step', async () => {

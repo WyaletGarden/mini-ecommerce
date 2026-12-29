@@ -18,6 +18,7 @@ export const cartItemSchema = snapshotSchema.omit({ id: true }).extend({
 export type CartItem = z.infer<typeof cartItemSchema>
 export interface CartState {
   items: CartItem[]
+  known?: ReadonlyMap<number, CartProduct>
   message: string
   coupon: Coupon
 }
@@ -27,7 +28,7 @@ export type CartAction =
   | { type: 'update'; productId: number; quantity: number }
   | { type: 'adjust'; productId: number; delta: 1 | -1 }
   | { type: 'remove'; productId: number }
-  | { type: 'reconcile'; products: CartProduct[] }
+  | { type: 'reconcile'; products: CartProduct[]; known?: ReadonlyMap<number, CartProduct> }
   | { type: 'dismiss' }
 
 // Match formatPrice's decimal rounding before multiplying units.
@@ -82,7 +83,10 @@ function reconcile(state: CartState, products: CartProduct[]): CartState {
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   if (action.type === 'dismiss') return { ...state, message: '' }
-  if (action.type === 'reconcile') return reconcile(state, action.products)
+  if (action.type === 'reconcile') {
+    const next = reconcile(state, action.products)
+    return action.known ? { ...next, known: action.known } : next
+  }
   const reject = (message: string) => ({ ...state, message })
   const { items } = state
   if (action.type === 'coupon') {
@@ -94,7 +98,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     }
   }
   if (action.type === 'add') {
-    const parsed = snapshotSchema.safeParse(action.product)
+    const parsed = snapshotSchema.safeParse(state.known?.get(action.product?.id) ?? action.product)
     if (!parsed.success || !Number.isSafeInteger(action.quantity) || action.quantity < 1)
       return reject('Cannot add this product or quantity.')
     const { id, ...snapshot } = parsed.data
@@ -102,7 +106,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     const quantity = (current?.quantity ?? 0) + action.quantity
     if (quantity > snapshot.stock || (current && quantity > current.stock))
       return reject('Not enough stock to add that quantity.')
-    const next = { productId: id, ...snapshot, quantity }
+    const next = current ? { ...current, quantity } : { productId: id, ...snapshot, quantity }
     return {
       ...state,
       items: current ? items.map((item) => (item === current ? next : item)) : [...items, next],
@@ -113,6 +117,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   if (!current) return reject('This product is no longer in your cart.')
   if (action.type === 'remove')
     return {
+      ...state,
       items: items.filter((item) => item !== current),
       coupon: items.length === 1 ? null : state.coupon,
       message: `Removed ${current.title} from your cart.`,

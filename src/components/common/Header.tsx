@@ -2,6 +2,8 @@ import { Menu, Search, ShoppingBag, Truck, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import Container from '@/components/common/Container'
+import { formatPrice } from '@/utils/format-price'
+import { FREE_SHIPPING_CENTS } from '@/utils/pricing'
 import {
   parseProductListingState,
   serializeProductListingState,
@@ -29,7 +31,7 @@ export default function Header({
         {!message && (
           <>
             <Truck size={16} aria-hidden="true" />
-            Free shipping on orders of $100 or more
+            Free shipping on orders of {formatPrice(FREE_SHIPPING_CENTS / 100)} or more
           </>
         )}
       </div>
@@ -91,9 +93,8 @@ function HeaderNavigation({ cartCount }: { cartCount: number }) {
           <button
             type="submit"
             className="rounded-md bg-line px-2 py-1 text-xs font-semibold hover:text-primary"
-            aria-label="Submit catalog search"
           >
-            Enter
+            Search
           </button>
         </form>
         <NavLink

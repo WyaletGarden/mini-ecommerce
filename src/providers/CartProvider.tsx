@@ -1,4 +1,15 @@
-import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
+import { createProductObservations } from '@/services/product-observations'
 import { CartContext } from '@/hooks/useCart'
 import { readCart, writeCart } from '@/services/cart-storage'
 import { cartReducer, cartTotals } from '@/utils/cart'
@@ -12,6 +23,9 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     coupon: null,
   })
   const saved = useRef(initial.items)
+  const client = useContext(QueryClientContext)
+  const observations = useMemo(() => createProductObservations(client, dispatch), [client])
+  useLayoutEffect(() => observations.subscribe(), [observations])
 
   useEffect(() => {
     if (persistence !== 'ready' || saved.current === state.items) return
@@ -34,7 +48,15 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ ...state, ...cartTotals(state.items), dispatch, persistence, saveRecoveredCart }}
+      value={{
+        ...state,
+        ...cartTotals(state.items),
+        dispatch,
+        persistence,
+        saveRecoveredCart,
+        beginCheckoutCheck: observations.beginCheckoutCheck,
+        collectCandidates: observations.collectCandidates,
+      }}
     >
       {children}
     </CartContext.Provider>

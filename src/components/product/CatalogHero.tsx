@@ -1,8 +1,10 @@
 import { ArrowDown, TicketPercent, Truck, Zap } from 'lucide-react'
 import workspace from '@/assets/workspace.jpg'
-import { DISCOUNT_CODE } from '@/utils/pricing'
+import { DISCOUNT_CAP_CENTS, DISCOUNT_CODE, FREE_SHIPPING_CENTS } from '@/utils/pricing'
+import { formatPrice } from '@/utils/format-price'
 
 export default function CatalogHero() {
+  const savings = `Save 10% up to ${formatPrice(DISCOUNT_CAP_CENTS / 100)}`
   return (
     <div className="hero grid items-center gap-8 rounded-2xl p-6 text-white shadow-md sm:p-8 md:grid-cols-[1fr_14rem] lg:grid-cols-[1fr_20rem] lg:p-12">
       <div className="space-y-4">
@@ -26,9 +28,13 @@ export default function CatalogHero() {
           </a>
           <p className="flex items-center gap-2 text-xs font-medium">
             <TicketPercent size={20} aria-hidden="true" className="shrink-0 text-mint md:hidden" />
-            <span className="md:hidden">Save 10% up to $20 with {DISCOUNT_CODE}</span>
+            <span className="md:hidden">
+              {savings} with {DISCOUNT_CODE}
+            </span>
             <Truck size={20} className="hidden text-mint md:block" aria-hidden="true" />
-            <span className="hidden md:inline">Free shipping from $100</span>
+            <span className="hidden md:inline">
+              Free shipping from {formatPrice(FREE_SHIPPING_CENTS / 100)}
+            </span>
           </p>
         </div>
       </div>
@@ -36,7 +42,7 @@ export default function CatalogHero() {
         <img src={workspace} alt="" className="size-full rounded-xl object-cover" />
         <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-2 rounded-xl bg-canvas/95 p-3 text-ink shadow-sm">
           <div>
-            <p className="text-xs text-muted">Save 10% up to $20</p>
+            <p className="text-xs text-muted">{savings}</p>
             <p className="mt-0.5 font-display text-base font-bold">Use {DISCOUNT_CODE}</p>
           </div>
           <TicketPercent aria-hidden="true" className="text-primary" />

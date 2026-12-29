@@ -9,7 +9,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const location = useLocation()
   const cart = useContext(CartContext)
   const current = cart?.items.find((item) => item.productId === product.id)
-  const stock = current?.stock ?? product.stock
+  const { stock, price } = cart?.known?.get(product.id) ?? current ?? product
   const [failed, setFailed] = useState('')
   const detail = {
     to: `/products/${product.id}`,
@@ -63,9 +63,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         )}
       </div>
-      <p className="mt-auto font-display text-base font-bold text-primary">
-        {formatPrice(current?.price ?? product.price)}
-      </p>
+      <p className="mt-auto font-display text-base font-bold text-primary">{formatPrice(price)}</p>
       <p
         className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${stock ? 'text-success' : 'text-danger'}`}
       >
@@ -83,7 +81,7 @@ export default function ProductCard({ product }: { product: Product }) {
             onClick={() =>
               cart.dispatch({
                 type: 'add',
-                product: current ? { ...current, id: product.id } : product,
+                product,
                 quantity: 1,
               })
             }

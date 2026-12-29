@@ -40,7 +40,9 @@ React 19, TypeScript, Vite, Tailwind CSS, React Router and Lucide implement [Nov
 
 The [Phase 2 contracts](docs/phase-02-data-layer.md) and [Postman files](docs/postman/) cover the [DummyJSON products API](https://dummyjson.com/docs/products). Reads use `/products`, `/products/:id`, `/products/search`, `/products/categories` and `/products/category/:slug`. For combined search and category, the app validates all search candidates before filtering, sorting and paging locally. The optional provider probe API-08 is unsupported. [DummyJSON carts](https://dummyjson.com/docs/carts) are reference material only.
 
-The cart restores version 1 items from `mini-ecommerce-cart` in localStorage. Recovery protects damaged data until explicit replacement. Storage errors allow memory-only use and can leave an older saved cart. Stock and prices are latest-known until refreshed. Zero stock retains a blocked line. Shipping details stay in the form flow. Only a validated receipt travels in history state. There is no order history or cross-tab synchronization.
+Listings, detail and checkout share the latest known price and stock by product ID in memory. Among successful reads, the later-started request takes precedence. Removing a cart line leaves cached views protected. A price change marks other price-sorted results for refresh. Add checks current stock, and checkout still verifies each item twice.
+
+The cart restores version 1 items from `mini-ecommerce-cart` in localStorage. Recovery protects damaged data until explicit replacement. Storage errors allow memory-only use and can leave an older saved cart. Zero stock retains a blocked, removable line. Shipping details stay in the form flow. Only a validated receipt travels in history state. There is no order history or cross-tab synchronization.
 
 ## Tests, build and preview
 
@@ -61,11 +63,21 @@ The first eight commands are the established quality gates. `pnpm.cmd run test:w
 
 ## Verification and phase records
 
+### Phase 9.2 — ACCEPTED
+
+**Assignment — FULLY COMPLIANT.** The user officially accepted Phase 9.2 with no new exceptions. Acceptance recorded on **2026-12-29 17:11:04 Asia/Ho_Chi_Minh (UTC+07:00)**. Mandatory requirements passed **102/102**, with 100% verified compliance and **0 mandatory blockers**.
+
+The [Phase 9.2 report](docs/phase-09-2-assignment-compliance-remediation.md) records 448/448 tests, 8/8 quality gates, 13/13 required live API checks, 14/14 pricing scenarios, 30/30 responsive checks and 2/2 original defect scenarios. Both production and keyboard-only purchases passed. The user confirmed 26/26 acceptance criteria and 15/15 completion items.
+
+Findings 001–003 from the [original audit](docs/assignment-compliance-audit.md) are resolved. The existing combined-filter workaround for 004 remains in use. The user accepted the documented technical and testing limitations as non-blocking. Historical exceptions remain unchanged. Documentation closure is complete. The owner will handle the Git commit, integration and any tag.
+
+### Phase 9.1 UI record
+
 The [Phase 9.1 UI report](docs/phase-09-1-ui-refactoring.md) documents the NovaStore Blue refresh, [production screenshots](docs/design/verification/), regression results and user review handoff. The catalog supports category shortcuts and adding one available unit from a card. The header search submits on Enter. The catalog search still applies after 400 ms.
 
 ### Historical Phase 9 acceptance
 
-**Officially accepted on 2026-12-27 (Asia/Bangkok).** The user accepted Phase 9 and the Mini E-Commerce project for final Git closure. All 15 project acceptance criteria passed. Documentation closure is complete. The final commit, merges, post-merge checks, version and tag, and clean-tree verification remain pending.
+**Officially accepted on 2026-12-27 (Asia/Bangkok).** The user accepted Phase 9 and the Mini E-Commerce project for final Git closure. All 15 project acceptance criteria passed. The Phase 9 commit is tagged `v0.9.0`.
 
 The [Phase 9 report and manual Git handoff](docs/phase-09-final-integration-verification.md) records 429 passing tests, eight passing gates, 13 required live checks, 48 integration scenarios, 23 mandatory requirement groups, five responsive widths, 50 Phase 9 acceptance criteria and 18 Phase 9 completion checks. No mandatory blockers remain. Chrome and Edge were exercised, including 200% zoom in Chrome. Firefox, WebKit and screen-reader speech remain unverified. No full WCAG claim is made.
 

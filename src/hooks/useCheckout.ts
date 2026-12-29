@@ -34,7 +34,7 @@ function changes(before: CartItem[], after: CartItem[]) {
 }
 
 export function useCheckout() {
-  const { items, dispatch, coupon } = useCart()
+  const { items, dispatch, coupon, beginCheckoutCheck } = useCart()
   const client = useQueryClient()
   const navigate = useNavigate()
   const latest = useRef<CartItem[] | null>(null)
@@ -60,6 +60,7 @@ export function useCheckout() {
       locked.current = true
       setState(reviewed ? { step: 'confirming', verified: reviewed } : { step: 'checking' })
       try {
+        const commitProducts = beginCheckoutCheck()
         const { products, error } = await checkProducts(client, start)
         if (!latest.current) return
         if (latest.current !== start) {
@@ -69,7 +70,7 @@ export function useCheckout() {
 
         // Read the committed reducer result (including stock clamps) before deciding
         // whether the user's explicit confirmation still applies.
-        flushSync(() => dispatch({ type: 'reconcile', products }))
+        flushSync(() => commitProducts(products))
         const current = latest.current
         if (!current) return
         for (const { id } of products) {
@@ -112,7 +113,7 @@ export function useCheckout() {
         locked.current = false
       }
     },
-    [client, dispatch, navigate, coupon],
+    [beginCheckoutCheck, client, dispatch, navigate, coupon],
   )
 
   useEffect(() => {

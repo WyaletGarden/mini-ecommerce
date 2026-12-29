@@ -117,9 +117,9 @@ function ProductDetails({
   product: ProductDetailsProduct
   returnTo: string
 }) {
-  const { items, dispatch } = useCart()
+  const { items, known, dispatch } = useCart()
   const current = items.find((item) => item.productId === product.id)
-  const stock = current?.stock ?? product.stock
+  const { stock, price } = known?.get(product.id) ?? current ?? product
   const remaining = Math.max(0, stock - (current?.quantity ?? 0))
   const inStock = stock > 0
   const [quantityState, setQuantityState] = useState(() => ({
@@ -195,7 +195,7 @@ function ProductDetails({
           </div>
           <div className="rounded-2xl bg-tint p-5">
             <p className="font-display text-[2rem] font-bold tracking-tight text-primary sm:text-5xl sm:leading-[3.5rem]">
-              {formatPrice(current?.price ?? product.price)}
+              {formatPrice(price)}
             </p>
             <div
               className={`mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold ${inStock ? 'text-success' : 'text-danger'}`}
@@ -231,7 +231,7 @@ function ProductDetails({
               onClick={() =>
                 dispatch({
                   type: 'add',
-                  product: current ? { ...current, id: product.id } : product,
+                  product,
                   quantity: availableQuantity,
                 })
               }

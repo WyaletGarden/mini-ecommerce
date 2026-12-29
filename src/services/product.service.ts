@@ -129,6 +129,7 @@ export async function getProductsByCategory(
 export async function getProductsForListing(
   state: ProductListingState,
   signal?: AbortSignal,
+  onCandidates?: (products: Product[]) => void,
 ): Promise<ProductsResponse> {
   const sort = state.sort ?? undefined
   const pageParams = {
@@ -150,6 +151,8 @@ export async function getProductsForListing(
       })
     }
 
+    // The response can also refresh stock for products outside this page.
+    if (!signal?.aborted) onCandidates?.(candidates.products)
     const matching = candidates.products.filter((product) => product.category === state.category)
     if (sort) {
       matching.sort((first, second) => {
