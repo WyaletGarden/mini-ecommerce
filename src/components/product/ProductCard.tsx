@@ -1,73 +1,104 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Star } from 'lucide-react'
-import Badge from '@/components/ui/Badge'
+import { ShoppingCart, Star } from 'lucide-react'
+import { CartContext } from '@/hooks/useCart'
 import type { Product } from '@/types/product.types'
 import { formatPrice } from '@/utils/format-price'
 
-interface ProductCardProps {
-  product: Product
-}
-
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product }: { product: Product }) {
   const location = useLocation()
-  const [imageFailed, setImageFailed] = useState(!product.thumbnail)
-  const available = product.stock > 0
-  const detailState = { from: `${location.pathname}${location.search}` }
+  const cart = useContext(CartContext)
+  const current = cart?.items.find((item) => item.productId === product.id)
+  const stock = current?.stock ?? product.stock
+  const [failed, setFailed] = useState('')
+  const detail = {
+    to: `/products/${product.id}`,
+    state: { from: location.pathname + location.search },
+  }
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="panel group flex flex-col p-3 transition hover:-translate-y-0.5 hover:shadow-lift">
       <Link
-        to={`/products/${product.id}`}
-        state={detailState}
+        {...detail}
         aria-label={`View ${product.title}`}
-        className="block overflow-hidden bg-slate-50"
+        className="media-stage flex aspect-square items-center justify-center overflow-hidden rounded-xl"
       >
-        {!imageFailed ? (
+        {product.thumbnail && failed !== product.thumbnail ? (
           <img
             src={product.thumbnail}
-            alt={product.title}
             loading="lazy"
-            onError={() => setImageFailed(true)}
-            className="aspect-square w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.02]"
+            alt={product.title}
+            onError={() => setFailed(product.thumbnail)}
+            className="size-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div
-            className="flex aspect-square items-center justify-center text-sm text-slate-500"
+          <span
+            className="p-2 text-center text-xs text-muted"
             role="img"
             aria-label={`Image unavailable for ${product.title}`}
           >
             Image unavailable
-          </div>
+          </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <h2 className="line-clamp-2 min-h-12 text-base font-semibold leading-6 text-slate-900">
-          <Link
-            className="rounded-sm hover:text-blue-800"
-            to={`/products/${product.id}`}
-            state={detailState}
-          >
-            {product.title}
-          </Link>
-        </h2>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <p className="font-display text-lg font-bold text-blue-700">
-            {formatPrice(product.price)}
-          </p>
-          <span
-            role="img"
-            className="inline-flex items-center gap-1 text-sm text-slate-700"
-            aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
-          >
-            <Star aria-hidden="true" className="size-4 fill-amber-400 text-amber-500" />
-            {product.rating.toFixed(1)}
+      <p className="mt-3 truncate text-[11px] font-semibold tracking-wide text-muted uppercase">
+        {product.brand || product.category.replaceAll('-', ' ')}
+      </p>
+      <h3 className="mt-1 font-display text-base leading-6 font-bold group-hover:text-primary">
+        <Link {...detail} title={product.title} className="line-clamp-2">
+          {product.title}
+        </Link>
+      </h3>
+      <div className="mt-1.5 mb-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <span
+          role="img"
+          className="inline-flex items-center gap-1 font-semibold text-ink"
+          aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
+        >
+          <Star aria-hidden="true" className="size-4 fill-rating text-rating" />
+          {product.rating.toFixed(1)}
+        </span>
+        {product.reviews && (
+          <span>
+            ({product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'})
           </span>
-        </div>
-        <div className="mt-3">
-          <Badge variant={available ? 'success' : 'neutral'}>
-            {available ? 'In stock' : 'Out of stock'}
-          </Badge>
-        </div>
+        )}
+      </div>
+      <p className="mt-auto font-display text-base font-bold text-primary">
+        {formatPrice(current?.price ?? product.price)}
+      </p>
+      <p
+        className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${stock ? 'text-success' : 'text-danger'}`}
+      >
+        <span className="size-2 rounded-full bg-current" aria-hidden="true" />
+        <span>{stock ? 'In stock' : 'Out of stock'}</span>
+        {stock > 0 && <span>· {stock}</span>}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2 text-xs">
+        {cart && (
+          <button
+            type="button"
+            className="action min-h-9 flex-1 rounded-lg bg-bright px-2 text-white hover:bg-primary disabled:cursor-not-allowed disabled:bg-control disabled:text-muted"
+            aria-label={`Add ${product.title} to cart`}
+            disabled={(current?.quantity ?? 0) >= stock}
+            onClick={() =>
+              cart.dispatch({
+                type: 'add',
+                product: current ? { ...current, id: product.id } : product,
+                quantity: 1,
+              })
+            }
+          >
+            <ShoppingCart size={15} aria-hidden="true" />
+            Add
+          </button>
+        )}
+        <Link
+          {...detail}
+          aria-label={`Details for ${product.title}`}
+          className="action min-h-9 flex-1 rounded-lg bg-control px-2 hover:bg-line"
+        >
+          Details
+        </Link>
       </div>
     </article>
   )

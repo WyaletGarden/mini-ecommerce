@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Pencil } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Pencil, Truck, ClipboardCheck } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Button from '@/components/ui/Button'
@@ -12,10 +12,7 @@ import { checkoutSchema, type ShippingInfo } from '@/schemas/checkout.schema'
 import { isOrderable, orderSummary } from '@/utils/order'
 
 const back = (
-  <Link
-    to="/cart"
-    className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-blue-800 hover:underline"
-  >
+  <Link to="/cart" className="back-link">
     <ArrowLeft size={16} aria-hidden="true" /> Back to cart
   </Link>
 )
@@ -41,27 +38,24 @@ export default function CheckoutSteps() {
   })
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(22rem,2fr)]">
-      <div className="min-w-0">
-        <section
-          aria-labelledby="checkout-step"
-          className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-        >
-          <div>
-            <p className="mb-1 text-sm font-semibold text-blue-700">
+    <div className="checkout-grid">
+      <div className="min-w-0 lg:col-span-8">
+        <section aria-labelledby="checkout-step" className="panel space-y-5 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center gap-3 border-b border-control pb-5">
+            {reviewing ? (
+              <ClipboardCheck className="text-primary" aria-hidden="true" />
+            ) : (
+              <Truck className="text-primary" aria-hidden="true" />
+            )}
+            <p className="order-last rounded-full bg-tint px-3 py-1 text-xs font-semibold text-primary sm:ml-auto">
               Step {reviewing ? 2 : 1} of 2
             </p>
-            <h2
-              id="checkout-step"
-              ref={heading}
-              tabIndex={-1}
-              className="font-display text-xl font-bold sm:text-2xl"
-            >
+            <h2 id="checkout-step" ref={heading} tabIndex={-1} className="panel-title">
               {reviewing ? 'Review your order' : 'Shipping information'}
             </h2>
           </div>
           {checking && (
-            <p role="status" className="text-sm font-medium text-blue-800">
+            <p role="status" className="text-sm font-medium text-primary">
               Checking prices and availability…
             </p>
           )}
@@ -88,13 +82,13 @@ export default function CheckoutSteps() {
                   ['Phone number', shipping.phone],
                   ['Shipping address', shipping.address],
                 ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-slate-600">{label}</dt>
+                  <div key={label} className="rounded-xl bg-tint p-4">
+                    <dt className="text-muted">{label}</dt>
                     <dd className="mt-1 font-medium whitespace-pre-line">{value}</dd>
                   </div>
                 ))}
               </dl>
-              <Button variant="outline" disabled={checking} onClick={edit}>
+              <Button variant="secondary" disabled={checking} onClick={edit}>
                 <Pencil size={16} aria-hidden="true" />
                 Edit shipping information
               </Button>
@@ -121,7 +115,7 @@ export default function CheckoutSteps() {
         <div className="mt-2">{back}</div>
       </div>
       <OrderSummary summary={orderSummary(items, coupon)}>
-        <p className="mt-5 text-sm text-slate-600">
+        <p className="rounded-xl bg-tint p-3 text-xs leading-relaxed text-muted">
           This is a simulated order. No payment will be taken.
         </p>
         {reviewing && (

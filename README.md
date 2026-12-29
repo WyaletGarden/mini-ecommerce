@@ -61,6 +61,10 @@ The first eight commands are the established quality gates. `pnpm.cmd run test:w
 
 ## Verification and phase records
 
+The [Phase 9.1 UI report](docs/phase-09-1-ui-refactoring.md) documents the NovaStore Blue refresh, [production screenshots](docs/design/verification/), regression results and user review handoff. The catalog supports category shortcuts and adding one available unit from a card. The header search submits on Enter. The catalog search still applies after 400 ms.
+
+### Historical Phase 9 acceptance
+
 **Officially accepted on 2026-12-27 (Asia/Bangkok).** The user accepted Phase 9 and the Mini E-Commerce project for final Git closure. All 15 project acceptance criteria passed. Documentation closure is complete. The final commit, merges, post-merge checks, version and tag, and clean-tree verification remain pending.
 
 The [Phase 9 report and manual Git handoff](docs/phase-09-final-integration-verification.md) records 429 passing tests, eight passing gates, 13 required live checks, 48 integration scenarios, 23 mandatory requirement groups, five responsive widths, 50 Phase 9 acceptance criteria and 18 Phase 9 completion checks. No mandatory blockers remain. Chrome and Edge were exercised, including 200% zoom in Chrome. Firefox, WebKit and screen-reader speech remain unverified. No full WCAG claim is made.

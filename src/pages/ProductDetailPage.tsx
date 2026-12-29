@@ -1,9 +1,18 @@
 import { useCart } from '@/hooks/useCart'
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, Minus, Plus, Star } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
+} from 'lucide-react'
 
-import Badge from '@/components/ui/Badge'
+import QuantitySelector from '@/components/ui/QuantitySelector'
 import Button from '@/components/ui/Button'
 import ErrorState from '@/components/ui/ErrorState'
 import { useProduct } from '@/hooks/useProduct'
@@ -17,17 +26,17 @@ function ProductDetailSkeleton() {
       role="status"
       aria-label="Loading product details"
       aria-busy="true"
-      className="animate-pulse"
+      className="animate-pulse pt-4"
     >
       <span className="sr-only">Loading product details</span>
-      <div className="mb-6 h-5 w-36 rounded bg-slate-200" />
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="aspect-square rounded-xl bg-slate-200" />
+      <div className="mb-6 h-5 w-36 rounded bg-line" />
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="aspect-square rounded-xl bg-line" />
         <div className="space-y-5 py-2">
-          <div className="h-9 w-3/4 rounded bg-slate-200" />
-          <div className="h-5 w-1/3 rounded bg-slate-200" />
-          <div className="h-28 rounded bg-slate-200" />
-          <div className="h-12 w-1/2 rounded bg-slate-200" />
+          <div className="h-9 w-3/4 rounded bg-line" />
+          <div className="h-5 w-1/3 rounded bg-line" />
+          <div className="h-28 rounded bg-line" />
+          <div className="h-12 w-1/2 rounded bg-line" />
         </div>
       </div>
     </div>
@@ -51,7 +60,7 @@ function ProductGallery({ product }: { product: ProductDetailsProduct }) {
 
   return (
     <div className="min-w-0">
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-8">
+      <div className="flex aspect-square items-center justify-center overflow-hidden media-stage rounded-2xl p-3 shadow-card">
         {displayedImage && !failedImages.has(displayedImage) ? (
           <img
             key={displayedImage}
@@ -64,14 +73,14 @@ function ProductGallery({ product }: { product: ProductDetailsProduct }) {
           <div
             role="img"
             aria-label={`Image unavailable for ${product.title}`}
-            className="text-center text-sm text-slate-600"
+            className="text-center text-sm text-muted"
           >
             Product image unavailable
           </div>
         )}
       </div>
       {images.length > 1 && (
-        <div role="group" aria-label="Product images" className="mt-3 flex flex-wrap gap-3">
+        <div role="group" aria-label="Product images" className="mt-4 grid grid-cols-4 gap-3">
           {images.map((image, index) => (
             <button
               key={image}
@@ -79,7 +88,7 @@ function ProductGallery({ product }: { product: ProductDetailsProduct }) {
               aria-label={`Show image ${index + 1} of ${images.length} for ${product.title}`}
               aria-pressed={displayedImage === image}
               onClick={() => setSelectedImage(image)}
-              className={`flex size-16 items-center justify-center overflow-hidden rounded-lg border bg-white p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${displayedImage === image ? 'border-blue-700 ring-2 ring-blue-200' : 'border-slate-300'}`}
+              className={`flex aspect-square items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1 shadow-card transition hover:bg-control ${displayedImage === image ? 'border-primary' : 'border-transparent'}`}
             >
               {!failedImages.has(image) ? (
                 <img
@@ -89,7 +98,7 @@ function ProductGallery({ product }: { product: ProductDetailsProduct }) {
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <span aria-hidden="true" className="text-xs text-slate-500">
+                <span aria-hidden="true" className="text-xs text-muted">
                   Unavailable
                 </span>
               )}
@@ -129,90 +138,93 @@ function ProductDetails({
 
   return (
     <>
-      <Link
-        to={returnTo}
-        className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-semibold text-blue-800 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+      <nav
+        aria-label="Breadcrumb"
+        className="flex min-h-11 items-center gap-2 text-xs text-muted sm:gap-4"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Back to products
-      </Link>
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <Link className="back-link shrink-0 text-xs" to={returnTo}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to products
+        </Link>
+        <ChevronRight className="shrink-0" size={14} aria-hidden="true" />
+        <span aria-current="page" className="truncate font-semibold text-ink">
+          {product.title}
+        </span>
+      </nav>
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
         <ProductGallery
           key={JSON.stringify([product.thumbnail, ...product.images])}
           product={product}
         />
-
-        <div className="min-w-0">
-          <p className="text-sm font-semibold capitalize text-blue-800">{product.category}</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            {product.title}
-          </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span
-              role="img"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700"
-              aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
-            >
-              <Star aria-hidden="true" className="size-5 fill-amber-400 text-amber-500" />
-              {product.rating.toFixed(1)} / 5
-            </span>
-            <Badge variant={inStock ? 'success' : 'neutral'}>
-              {inStock ? 'In stock' : 'Out of stock'}
-            </Badge>
-            <span className="text-sm text-slate-700">{stock} available</span>
+        <div className="min-w-0 space-y-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+              <span className="rounded-md bg-line px-2.5 py-1 text-primary uppercase">
+                {product.brand || product.category}
+              </span>
+              {product.brand && (
+                <span className="capitalize">{product.category.replaceAll('-', ' ')}</span>
+              )}
+              {product.sku && <span>· SKU {product.sku}</span>}
+            </div>
+            <h1 className="mt-3 font-display text-2xl leading-snug font-bold tracking-tight sm:text-[2rem]">
+              {product.title}
+            </h1>
+            <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full bg-tint px-3 py-2 text-xs">
+              <span
+                role="img"
+                aria-label={`Rating ${product.rating.toFixed(1)} out of 5`}
+                className="flex items-center gap-0.5 text-rating"
+              >
+                <span className="mr-1 text-sm font-bold">{product.rating.toFixed(1)}</span>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    aria-hidden="true"
+                    size={15}
+                    fill={star <= Math.round(product.rating) ? 'currentColor' : 'none'}
+                  />
+                ))}
+              </span>
+              {product.reviews && (
+                <span className="text-muted">
+                  ({product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'})
+                </span>
+              )}
+            </div>
           </div>
-          <p className="mt-6 font-display text-3xl font-bold text-blue-700">
-            {formatPrice(current?.price ?? product.price)}
-          </p>
-          <p className="mt-5 whitespace-pre-line leading-7 text-slate-700">
-            {product.description || 'No description is available for this product.'}
-          </p>
-
-          <div className="mt-8 border-t border-slate-200 pt-6">
-            <label
-              className="block text-sm font-semibold text-slate-900"
-              htmlFor="product-quantity"
+          <div className="rounded-2xl bg-tint p-5">
+            <p className="font-display text-[2rem] font-bold tracking-tight text-primary sm:text-5xl sm:leading-[3.5rem]">
+              {formatPrice(current?.price ?? product.price)}
+            </p>
+            <div
+              className={`mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold ${inStock ? 'text-success' : 'text-danger'}`}
             >
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-current" />
+              <span>{inStock ? 'In stock' : 'Out of stock'}</span>·<span>{stock} available</span>
+            </div>
+          </div>
+          <div>
+            <label className="field-label mb-2 block" htmlFor="product-quantity">
               Quantity
             </label>
-            <div className="mt-2 flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label="Decrease quantity"
-                disabled={!inStock || availableQuantity <= 1}
-                onClick={() =>
-                  setQuantityState((current) => ({
-                    stock: remaining,
-                    quantity: normalizeProductQuantity(current.quantity - 1, remaining),
-                  }))
-                }
-              >
-                <Minus aria-hidden="true" className="size-4" />
-              </Button>
-              <output
-                id="product-quantity"
-                aria-label="Quantity"
-                aria-live="polite"
-                className="min-w-8 text-center font-semibold text-slate-900"
-              >
-                {availableQuantity}
-              </output>
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label="Increase quantity"
-                disabled={!inStock || availableQuantity >= remaining}
-                onClick={() =>
-                  setQuantityState((current) => ({
-                    stock: remaining,
-                    quantity: normalizeProductQuantity(current.quantity + 1, remaining),
-                  }))
-                }
-              >
-                <Plus aria-hidden="true" className="size-4" />
-              </Button>
-            </div>
+            <QuantitySelector
+              quantity={availableQuantity}
+              maximum={remaining}
+              onAdjust={(delta) =>
+                setQuantityState((current) => ({
+                  stock: remaining,
+                  quantity: normalizeProductQuantity(current.quantity + delta, remaining),
+                }))
+              }
+            />
+            {current && (
+              <p className="mt-2 text-sm text-muted">
+                {current.quantity} in cart · {remaining} available to add
+              </p>
+            )}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
             <Button
               size="lg"
               disabled={availableQuantity < 1 || availableQuantity > remaining}
@@ -223,18 +235,58 @@ function ProductDetails({
                   quantity: availableQuantity,
                 })
               }
-              className="mt-5 w-full"
             >
+              <ShoppingCart size={18} aria-hidden="true" />
               Add to Cart
             </Button>
-            {current && (
-              <p className="mt-2 text-sm text-slate-600">
-                {current.quantity} in cart · {remaining} available to add
-              </p>
+            <Link to="/cart" className="action min-h-12 bg-control px-5 text-primary hover:bg-line">
+              View cart <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:pt-4">
+            {(
+              [
+                [Truck, 'Shipping', product.shippingInformation],
+                [RotateCcw, 'Returns', product.returnPolicy],
+                [ShieldCheck, 'Warranty', product.warrantyInformation],
+              ] as const
+            ).map(
+              ([Icon, label, value]) =>
+                value && (
+                  <div className="panel flex items-center gap-3 rounded-xl p-3 text-xs" key={label}>
+                    <Icon aria-hidden="true" className="shrink-0 text-success" />
+                    <div>
+                      <p className="font-semibold">{label}</p>
+                      <p className="mt-1 text-muted">{value}</p>
+                    </div>
+                  </div>
+                ),
             )}
           </div>
         </div>
       </div>
+      <section className="mt-8 -mx-4 bg-tint px-4 py-8 sm:-mx-6 sm:px-6 lg:-mx-8 lg:mt-16 lg:px-8 lg:py-16">
+        <h2 className="mb-5 w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">
+          Product description
+        </h2>
+        <div className="rounded-3xl bg-canvas p-5 shadow-card sm:p-10">
+          <p className="max-w-3xl leading-relaxed whitespace-pre-line text-muted">
+            {product.description || 'No description is available for this product.'}
+          </p>
+          {product.tags?.length ? (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[...new Set(product.tags)].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-lg bg-control px-3 py-2 text-xs font-semibold capitalize"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </section>
     </>
   )
 }
@@ -249,17 +301,14 @@ export default function ProductDetailPage() {
   if (productId === null) {
     return (
       <section aria-labelledby="invalid-product-heading">
-        <Link
-          to={returnTo}
-          className="mb-6 inline-flex min-h-10 items-center gap-2 font-semibold text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700"
-        >
+        <Link to={returnTo} className="back-link mb-2">
           Back to products
         </Link>
-        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-6">
-          <h1 id="invalid-product-heading" className="text-xl font-bold text-slate-950">
+        <div role="alert" className="rounded-2xl bg-amber-50 p-6">
+          <h1 id="invalid-product-heading" className="text-xl font-bold font-display text-ink">
             Invalid product ID
           </h1>
-          <p className="mt-2 text-slate-700">
+          <p className="mt-2 text-muted">
             The product address is not valid. Check the link or return to the product listing.
           </p>
         </div>
@@ -273,20 +322,14 @@ export default function ProductDetailPage() {
     if (isNotFoundError(productQuery.error)) {
       return (
         <section aria-labelledby="product-not-found-heading">
-          <Link
-            to={returnTo}
-            className="mb-6 inline-flex min-h-10 items-center gap-2 font-semibold text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700"
-          >
+          <Link to={returnTo} className="back-link mb-2">
             Back to products
           </Link>
-          <div
-            role="status"
-            className="rounded-xl border border-slate-200 bg-white p-8 text-center"
-          >
-            <h1 id="product-not-found-heading" className="text-xl font-bold text-slate-950">
+          <div role="status" className="panel p-8 text-center">
+            <h1 id="product-not-found-heading" className="text-xl font-bold font-display text-ink">
               Product not found
             </h1>
-            <p className="mt-2 text-slate-700">
+            <p className="mt-2 text-muted">
               This product may have been removed or the link may be outdated.
             </p>
           </div>
@@ -295,13 +338,11 @@ export default function ProductDetailPage() {
     }
     return (
       <section>
-        <Link
-          to={returnTo}
-          className="mb-6 inline-flex min-h-10 items-center gap-2 font-semibold text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700"
-        >
+        <Link to={returnTo} className="back-link mb-2">
           Back to products
         </Link>
         <ErrorState
+          heading="h1"
           title="Product details could not be loaded"
           message="Check your connection and try again. If the problem continues, return to the product listing."
           onRetry={() => void productQuery.refetch()}

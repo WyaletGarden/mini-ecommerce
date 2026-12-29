@@ -137,6 +137,35 @@ afterEach(() => {
 })
 
 describe('ProductListPage', () => {
+  it('shares one selection across shortcuts, radio filters, and the category selector', async () => {
+    const user = userEvent.setup()
+    renderPage('/products?q=phone')
+    const chip = await screen.findByRole('button', { name: 'Audio' })
+    await user.click(chip)
+    expect(screen.getByTestId('current-url')).toHaveTextContent('/products?q=phone&category=audio')
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue('audio')
+    const radio = screen.getByRole('radio', { name: 'Audio' })
+    expect(radio).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'All products' }))
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    expect(radio).not.toBeChecked()
+    await user.click(radio)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('searchbox')).toHaveValue('phone')
+  })
+
+  it('jumps to the last page and retains the applied sort', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getProductsForListing).mockResolvedValue({ ...response, total: 120 })
+    renderPage('/products?sortBy=price&order=desc')
+    await user.click(await screen.findByRole('button', { name: 'Page 10' }))
+    expect(await screen.findByText('Page 10 of 10')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Page 10' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByTestId('current-url')).toHaveTextContent(
+      '/products?sortBy=price&order=desc&page=10',
+    )
+  })
+
   it('requests the initial collection and renders product details and navigation', async () => {
     const user = userEvent.setup()
     renderPage()

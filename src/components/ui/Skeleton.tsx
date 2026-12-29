@@ -8,7 +8,7 @@ export default function Skeleton({ className = '', width, height }: SkeletonProp
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-md bg-slate-200 ${className}`}
+      className={`animate-pulse rounded-md bg-line ${className}`}
       style={{ width, height }}
     />
   )

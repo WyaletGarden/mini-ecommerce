@@ -81,6 +81,18 @@ describe('Application routing', () => {
     ).toBeInTheDocument()
   })
 
+  it('submits header search to the catalog and resets the page while retaining sort', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getProductsForListing).mockResolvedValue({ ...emptyProductResponse, total: 25 })
+    renderAtRoute('/products?sortBy=price&order=asc&page=2')
+    await user.type(screen.getByRole('searchbox', { name: 'Search catalog' }), '  laptop  {Enter}')
+    expect(screen.getByRole('searchbox', { name: 'Search products' })).toHaveValue('laptop')
+    expect(getProductsForListing).toHaveBeenLastCalledWith(
+      { q: 'laptop', category: '', page: 1, sort: { sortBy: 'price', order: 'asc' } },
+      expect.any(AbortSignal),
+    )
+  })
+
   it('renders the product detail page', async () => {
     renderAtRoute('/products/1')
 

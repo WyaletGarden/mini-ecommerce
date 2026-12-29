@@ -2,6 +2,38 @@ import type { ReactNode } from 'react'
 import type { OrderSummaryData } from '@/schemas/order.schema'
 import { formatPrice } from '@/utils/format-price'
 import PriceBreakdown from './PriceBreakdown'
+import ItemThumbnail from './ItemThumbnail'
+
+export function OrderItems({
+  items,
+  compact = false,
+}: {
+  items: OrderSummaryData['items']
+  compact?: boolean
+}) {
+  return (
+    <ul className={compact ? 'divide-y divide-control' : 'space-y-4'}>
+      {items.map((item) => (
+        <li
+          key={item.productId}
+          className={`flex flex-wrap items-center gap-3 text-sm ${compact ? 'py-3' : 'rounded-xl bg-tint p-3 sm:gap-4 sm:p-4'}`}
+        >
+          <ItemThumbnail title={item.title} src={item.thumbnail} compact={compact} />
+          <div className="min-w-20 flex-1">
+            <p className="font-display font-bold">{item.title}</p>
+            <p className="mt-1 text-xs text-muted">
+              {item.quantity} × {formatPrice(item.unitCents / 100)}
+            </p>
+          </div>
+          <span className="ml-auto font-semibold tabular-nums">
+            <span className="sr-only">Line total </span>
+            {formatPrice(item.lineCents / 100)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export default function OrderSummary({
   summary,
@@ -12,40 +44,16 @@ export default function OrderSummary({
 }) {
   const { items, totalQuantity } = summary
   return (
-    <section
-      aria-labelledby="order-summary"
-      className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="order-summary" className="font-display text-xl font-bold">
+    <section aria-labelledby="order-summary" className="summary-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-control pb-4">
+        <h2 id="order-summary" className="font-display text-lg font-bold">
           Order summary
         </h2>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">
+        <span className="text-xs font-semibold text-muted">
           {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}
         </span>
       </div>
-      <ul className="mt-2 divide-y divide-slate-100">
-        {items.map((item) => (
-          <li key={item.productId} className="flex items-center gap-3 py-4 text-sm">
-            <img
-              src={item.thumbnail}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-14 shrink-0 rounded-lg bg-slate-50 object-contain p-1"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{item.title}</p>
-              <p className="mt-1 text-slate-600">
-                {item.quantity} × {formatPrice(item.unitCents / 100)}
-              </p>
-            </div>
-            <span className="max-w-1/3 font-semibold tabular-nums">
-              <span className="sr-only">Line total </span>
-              {formatPrice(item.lineCents / 100)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <OrderItems items={items} compact />
       <PriceBreakdown pricing={summary} />
       {children}
     </section>

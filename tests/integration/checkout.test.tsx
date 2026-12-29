@@ -509,6 +509,18 @@ describe('receipt and persistence', () => {
     },
   )
 
+  it('renders the snapshot date, currency and a thumbnail fallback without shipping data', async () => {
+    const order = createOrder([item])
+    mount('/order-confirmation/' + order.id, order)
+    await heading('Order confirmed')
+    expect(document.querySelector('time')).toHaveAttribute('datetime', order.createdAt)
+    expect(screen.getByText('USD')).toBeVisible()
+    fireEvent.error(screen.getByRole('img', { name: item.title }))
+    expect(screen.getByRole('img', { name: 'Image unavailable for ' + item.title })).toBeVisible()
+    expect(screen.queryByText('Shipping address')).toBeNull()
+    expectPrices('$4.70', '$9.70')
+  })
+
   it('reads retained state on remount without touching a newer cart', async () => {
     const order = createOrder([{ ...item, quantity: 1 }])
     const path = '/order-confirmation/' + order.id

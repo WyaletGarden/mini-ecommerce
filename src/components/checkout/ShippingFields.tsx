@@ -8,31 +8,24 @@ export default function ShippingFields({ form }: { form: UseFormReturn<ShippingI
     formState: { errors },
   } = form
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-slate-600">
+    <div className="space-y-4">
+      <p className="text-sm text-muted">
         All fields are required. Use sample details for this demo.
       </p>
       {Object.keys(errors).length > 0 && (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p role="alert" className="text-sm font-medium text-danger">
           Please correct the highlighted fields.
         </p>
       )}
-      <Input
-        label="Full name"
-        autoComplete="shipping name"
-        required
-        {...register('fullName')}
-        error={errors.fullName?.message}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Email"
-          type="email"
-          autoComplete="shipping email"
+          label="Full name"
+          autoComplete="shipping name"
           required
-          {...register('email')}
-          error={errors.email?.message}
+          {...register('fullName')}
+          error={errors.fullName?.message}
         />
+
         <Input
           label="Phone number"
           type="tel"
@@ -42,9 +35,20 @@ export default function ShippingFields({ form }: { form: UseFormReturn<ShippingI
           error={errors.phone?.message}
         />
       </div>
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="shipping email"
+        required
+        {...register('email')}
+        error={errors.email?.message}
+      />
       <div className="grid gap-1.5">
-        <label htmlFor="shipping-address" className="text-sm font-medium text-slate-800">
-          Shipping address <span aria-hidden="true">*</span>
+        <label htmlFor="shipping-address" className="field-label">
+          Shipping address{' '}
+          <span aria-hidden="true" className="text-danger">
+            *
+          </span>
         </label>
         <textarea
           id="shipping-address"
@@ -54,10 +58,10 @@ export default function ShippingFields({ form }: { form: UseFormReturn<ShippingI
           {...register('address')}
           aria-invalid={errors.address ? true : undefined}
           aria-describedby={errors.address ? 'address-error' : undefined}
-          className={`min-h-24 w-full rounded-lg border px-3 py-2 text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 ${errors.address ? 'border-red-600' : 'border-slate-300'}`}
+          className="field min-h-24 py-3"
         />
         {errors.address && (
-          <p id="address-error" className="text-sm font-medium text-red-700">
+          <p id="address-error" className="text-sm font-medium text-danger">
             {errors.address.message}
           </p>
         )}

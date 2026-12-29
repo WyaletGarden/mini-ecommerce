@@ -3,14 +3,17 @@ import Container from '@/components/common/Container'
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-slate-600 sm:flex-row">
-        <p>© {new Date().getFullYear()} NovaStore · Mini E-Commerce educational demo</p>
+    <footer className="border-t border-line bg-tint">
+      <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-muted sm:flex-row">
+        <p>
+          © {new Date().getFullYear()}{' '}
+          <strong className="font-display text-primary">NovaStore</strong> · Educational demo
+        </p>
         <nav aria-label="Footer navigation" className="flex gap-5">
-          <Link className="hover:text-blue-800" to="/products">
+          <Link className="font-semibold hover:text-primary hover:underline" to="/products">
             Products
           </Link>
-          <Link className="hover:text-blue-800" to="/cart">
+          <Link className="font-semibold hover:text-primary hover:underline" to="/cart">
             Cart
           </Link>
         </nav>

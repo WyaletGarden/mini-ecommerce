@@ -248,6 +248,26 @@ describe('layout and navigation', () => {
     expect(mobileNavigation).toHaveAttribute('hidden')
   })
 
+  it('returns focus to the menu trigger on Escape', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Open navigation menu' })
+    await user.click(trigger)
+    await user.tab()
+    expect(
+      within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('link', {
+        name: 'Products',
+      }),
+    ).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('renders footer navigation', () => {
     render(
       <MemoryRouter>
@@ -299,6 +319,25 @@ describe('layout and navigation', () => {
 })
 
 describe('product presentation', () => {
+  it('adds one unit from a card and respects remaining cart stock', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CartProvider>
+          <MainLayout />
+          <ProductCard product={{ ...product, stock: 2 }} />
+        </CartProvider>
+      </MemoryRouter>,
+    )
+    const add = screen.getByRole('button', { name: 'Add ' + product.title + ' to cart' })
+    await user.click(add)
+    expect(screen.getByRole('link', { name: 'Cart, 1 item' })).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('Added 1 × ' + product.title)
+    await user.click(add)
+    expect(add).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeVisible()
+  })
+
   it('renders price, zero rating, stock, and detail link', () => {
     render(
       <MemoryRouter>

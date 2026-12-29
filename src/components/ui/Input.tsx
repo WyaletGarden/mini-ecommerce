@@ -21,10 +21,15 @@ export default function Input({
   const errorId = `${inputId}-error`
 
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-slate-800">
+    <div className="grid min-w-0 content-start gap-1.5">
+      <label htmlFor={inputId} className="field-label">
         {label}
-        {props.required && <span aria-hidden="true"> *</span>}
+        {props.required && (
+          <span aria-hidden="true" className="text-danger">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       <input
         {...props}
@@ -34,15 +39,15 @@ export default function Input({
           [helperText ? helperId : null, error ? errorId : null].filter(Boolean).join(' ') ||
           undefined
         }
-        className={`min-h-12 w-full rounded-lg border bg-white px-3 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-100 ${error ? 'border-red-600' : 'border-slate-300'} ${className}`}
+        className={`field ${className}`}
       />
       {helperText && (
-        <p id={helperId} className="text-sm text-slate-600">
+        <p id={helperId} className="text-sm text-muted">
           {helperText}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm font-medium text-red-700">
+        <p id={errorId} className="text-sm font-medium text-danger">
           {error}
         </p>
       )}
